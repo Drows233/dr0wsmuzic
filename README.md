@@ -7,6 +7,12 @@
 
 所有内容都放在仓库里，由 GitHub Pages 免费托管；控制台直接调用 GitHub API 提交，不需要任何后端或付费服务。
 
+当前线上地址：
+
+- 仓库：<https://github.com/Drows233/dr0wsmuzic>
+- 公开页：<https://drows233.github.io/dr0wsmuzic/>
+- 控制台：<https://drows233.github.io/dr0wsmuzic/admin/>
+
 ---
 
 ## 1. 目录结构
@@ -124,8 +130,13 @@ npx --yes serve . -l 8765
    | Branch | 默认 `main`（Pages 分支） |
    | Token | 刚才生成的 `github_pat_…` |
 
-Token **只存在当前标签页的 `sessionStorage`**，关闭标签页或点「断开」即清除；不会写入仓库，也不会发到 GitHub 以外的地方。
-仓库名和分支存在 `localStorage`，下次打开只需重新填 Token。
+Token 的保存位置由连接表单里的「在这台电脑上记住连接」决定：
+
+- **勾选（默认）**：Owner / Repository / Branch / Token 存在这台电脑浏览器的 `localStorage`（`dr0ws.admin.creds`），下次打开控制台（线上或桌面快捷方式）会**自动连上仓库**，不用再填；点「断开」或清除浏览器数据即删除。令牌失效（401）时也会自动清掉并退回连接页。
+- **不勾选**：Token 只存在当前标签页的 `sessionStorage`，关闭标签页或点「断开」即清除，下次需要重新粘贴。
+
+Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub 以外的地方。
+连接表单会预填当前仓库（Owner `Drows233`、Repository `dr0wsmuzic`、Branch `main`），本地打开控制台时同样如此，正常情况只需要粘贴 Token 一次。
 
 连接失败时控制台会说明原因：401 = Token 无效或过期；403 = 没给 Contents 写权限；404 = 仓库名/分支不对或 Token 没授权给这个仓库。
 

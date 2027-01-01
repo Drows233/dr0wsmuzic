@@ -563,8 +563,29 @@ a {
   margin-top: 4px;
 }
 
+.setup__remember {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 0 6px;
+  color: #111;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.setup__remember input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  accent-color: #000080;
+  cursor: pointer;
+}
+
 .setup__privacy {
-  margin: 12px 0 0;
+  margin: 0;
   color: #333;
   font-size: 11.5px;
   line-height: 1.7;

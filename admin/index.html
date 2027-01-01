@@ -48,7 +48,7 @@
               </label>
               <label class="field">
                 <span class="field__label">Repository</span>
-                <input class="input" id="ghRepo" name="ghRepo" type="text" spellcheck="false" autocapitalize="none" placeholder="dr0wsbeatz">
+                <input class="input" id="ghRepo" name="ghRepo" type="text" spellcheck="false" autocapitalize="none" placeholder="dr0wsmuzic">
               </label>
             </div>
 
@@ -75,7 +75,12 @@
               <button class="btn" id="localBtn" type="button">本地试玩（仅此浏览器）</button>
             </div>
 
-            <p class="setup__privacy">Token 只保存在当前标签页（sessionStorage），关闭标签页会自动清除；它只用于访问 GitHub API，不会写入仓库或发送到别处。</p>
+            <label class="setup__remember" for="ghRemember">
+              <input id="ghRemember" name="ghRemember" type="checkbox" checked>
+              <span>在这台电脑上记住连接（下次打开自动连上仓库；令牌只保存在本机浏览器里）</span>
+            </label>
+
+            <p class="setup__privacy">不勾选时，Token 只保存在当前标签页（sessionStorage），关闭标签页会自动清除；勾选后会存在这台电脑浏览器的 localStorage 里，直到点「断开」或清除浏览器数据。Token 只用于访问 GitHub API，不会写入仓库或发送到别处。</p>
           </form>
         </div>
 

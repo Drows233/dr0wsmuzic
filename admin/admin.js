@@ -20,8 +20,10 @@
 
   const SITE_BASE = new URL('../', window.location.href);
   const LS_CONFIG = 'dr0ws.admin.repo';
+  const LS_CREDS = 'dr0ws.admin.creds';
   const SS_TOKEN = 'dr0ws.admin.token';
   const SS_MODE = 'dr0ws.admin.mode';
+  const DEFAULT_REPO = { owner: 'Drows233', repo: 'dr0wsmuzic', branch: 'main' };
 
   const THEMES = [
     { id: 'teal', name: '经典青', code: 'TEAL', sw: { desktop: '#008080', a: '#000080', b: '#1084d0' } },
@@ -91,6 +93,7 @@
     ghRepo: $('ghRepo'),
     ghBranch: $('ghBranch'),
     ghToken: $('ghToken'),
+    ghRemember: $('ghRemember'),
     connectError: $('connectError'),
     connectBtn: $('connectBtn'),
     localBtn: $('localBtn'),
@@ -749,7 +752,7 @@
       const repo = first && first !== 'admin' ? first : `${owner}.github.io`;
       return { owner, repo, branch: 'main' };
     }
-    return { owner: '', repo: '', branch: 'main' };
+    return { ...DEFAULT_REPO };
   }
 
   function readStoredConfig() {
@@ -774,6 +777,42 @@
       window.localStorage.setItem(LS_CONFIG, JSON.stringify(config));
     } catch (_err) {
       /* private mode — connection still works for this tab */
+    }
+  }
+
+  /* "Remember on this device": owner/repo/branch + token in this browser's
+     localStorage, so the console reconnects by itself next time it is opened.
+     Only written when the user ticks the checkbox on their own machine. */
+  function readStoredCreds() {
+    try {
+      const raw = window.localStorage.getItem(LS_CREDS);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      const owner = typeof parsed.owner === 'string' ? parsed.owner.trim() : '';
+      const repo = typeof parsed.repo === 'string' ? parsed.repo.trim() : '';
+      const token = typeof parsed.token === 'string' ? parsed.token.trim() : '';
+      if (!owner || !repo || !token) return null;
+      const branch = typeof parsed.branch === 'string' && parsed.branch.trim() ? parsed.branch.trim() : 'main';
+      return { owner, repo, branch, token };
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function saveStoredCreds(creds) {
+    try {
+      window.localStorage.setItem(LS_CREDS, JSON.stringify(creds));
+    } catch (_err) {
+      /* private mode — connection still works for this tab */
+    }
+  }
+
+  function clearStoredCreds() {
+    try {
+      window.localStorage.removeItem(LS_CREDS);
+    } catch (_err) {
+      /* ignore */
     }
   }
 
@@ -864,12 +903,18 @@
       } catch (_err) {
         /* ignore */
       }
+      if (ui.ghRemember && ui.ghRemember.checked) {
+        saveStoredCreds({ owner, repo, branch, token });
+      } else {
+        clearStoredCreds();
+      }
       ui.ghToken.value = '';
 
       applyGithubLoaded(loaded);
       enterWorkspace();
     } catch (error) {
       if (silent && [401, 403, 404].includes(Number(error && error.status))) {
+        clearStoredCreds();
         try {
           window.sessionStorage.removeItem(SS_TOKEN);
         } catch (_err) {
@@ -1063,6 +1108,7 @@
     } catch (_err) {
       /* ignore */
     }
+    if (mode === 'github') clearStoredCreds();
 
     pendingFiles = new Map();
     pendingDeletes = new Set();
@@ -2982,8 +3028,9 @@
     bindEvents();
 
     const stored = readStoredConfig();
+    const creds = readStoredCreds();
     const guess = guessRepoConfig();
-    fillSetup(stored || guess, '');
+    fillSetup(creds || stored || guess, '');
     hideConnectError();
 
     let token = '';
@@ -2996,8 +3043,11 @@
       lastMode = '';
     }
 
-    if (stored && token) {
-      ui.ghToken.value = token;
+    // A remembered connection (this browser) always wins; otherwise reuse the
+    // token of the current tab, then fall back to an active local draft.
+    const auto = creds || (stored && token ? { ...stored, token } : null);
+    if (auto) {
+      ui.ghToken.value = auto.token;
       setView('loading');
       ui.bootText.textContent = '正在恢复 GitHub 连接…';
       await connectGitHub({ silent: true });
