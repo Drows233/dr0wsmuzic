@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#008080">
+  <title>dr0ws · 控制台</title>
+  <link rel="icon" href="../assets/images/icon.svg">
+  <link rel="preload" href="../assets/fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="desktop" id="adminDesktop">
+    <div class="backdrop" id="adminBackdrop" aria-hidden="true" hidden>
+      <video class="backdrop__video" id="adminBackdropVideo" muted loop playsinline preload="metadata" tabindex="-1" disablepictureinpicture></video>
+    </div>
+    <main class="admin-window" id="adminWindow" data-view="loading">
+      <header class="titlebar">
+        <img class="titlebar__icon" id="adminIcon" src="../assets/images/icon.svg" alt="" width="16" height="16">
+        <div class="titlebar__title">
+          <span class="titlebar__brand" id="adminBrand">dr0ws</span>
+          <span class="titlebar__sub">控制台</span>
+        </div>
+        <span class="titlebar__badge" id="modeBadge" hidden></span>
+      </header>
+
+      <!-- ============================== LOADING ============================== -->
+      <section class="boot" id="bootView">
+        <div class="boot__box">
+          <span class="boot__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="bootText">正在启动控制台…</span>
+        </div>
+      </section>
+
+      <!-- ================================ SETUP =============================== -->
+      <section class="setup" id="setupView" hidden>
+        <div class="setup__main">
+          <h1 class="setup__title">连接到 GitHub 仓库</h1>
+          <p class="setup__lead">在这里管理曲目、伴奏、图片和展示外观。每次发布都会直接提交到你的仓库，由 GitHub Pages 免费托管。</p>
+
+          <form id="connectForm" novalidate autocomplete="off">
+            <div class="form-row">
+              <label class="field">
+                <span class="field__label">Owner</span>
+                <input class="input" id="ghOwner" name="ghOwner" type="text" spellcheck="false" autocapitalize="none" placeholder="your-github-name">
+              </label>
+              <label class="field">
+                <span class="field__label">Repository</span>
+                <input class="input" id="ghRepo" name="ghRepo" type="text" spellcheck="false" autocapitalize="none" placeholder="dr0wsbeatz">
+              </label>
+            </div>
+
+            <div class="form-row form-row--branch">
+              <label class="field field--branch">
+                <span class="field__label">Branch</span>
+                <input class="input" id="ghBranch" name="ghBranch" type="text" spellcheck="false" autocapitalize="none" value="main" placeholder="main">
+              </label>
+              <label class="field field--grow">
+                <span class="field__label">Fine-grained personal access token</span>
+                <input class="input" id="ghToken" name="ghToken" type="password" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="github_pat_…">
+              </label>
+            </div>
+
+            <div class="token-help">
+              <p>创建 Token 时：<b>Repository access</b> 选择 <b>Only select repositories</b> 并只勾选本站仓库；<b>Permissions → Contents</b> 设为 <b>Read and write</b>。</p>
+              <a class="link-out" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建 Token ↗</a>
+            </div>
+
+            <div class="form-error" id="connectError" role="alert" hidden></div>
+
+            <div class="setup__actions">
+              <button class="btn btn--primary" id="connectBtn" type="submit">连接仓库</button>
+              <button class="btn" id="localBtn" type="button">本地试玩（仅此浏览器）</button>
+            </div>
+
+            <p class="setup__privacy">Token 只保存在当前标签页（sessionStorage），关闭标签页会自动清除；它只用于访问 GitHub API，不会写入仓库或发送到别处。</p>
+          </form>
+        </div>
+
+        <aside class="setup__aside">
+          <h2 class="setup__aside-title">上线前检查</h2>
+          <ol class="steps">
+            <li>
+              <span class="steps__num">1</span>
+              <span>把完整的本站文件放进一个 <b>公开仓库</b>（免费账户的 GitHub Pages 需要公开仓库）。</span>
+            </li>
+            <li>
+              <span class="steps__num">2</span>
+              <span>进入仓库 <b>Settings → Pages</b>，Source 选择 <b>Deploy from a branch</b>，分支选 <b>main</b>，目录选 <b>/ (root)</b> 并保存。</span>
+            </li>
+            <li>
+              <span class="steps__num">3</span>
+              <span>等 Pages 给出网址后，用这个网址打开网站与 <code>/admin/</code>，再回到这里连接仓库。</span>
+            </li>
+          </ol>
+          <div class="setup__note">
+            <b>本地试玩</b>把修改存在当前浏览器里，不碰仓库、不需要 Token，可以随时用「预览草稿」查看效果；之后也可以切换到 GitHub 正式发布。
+          </div>
+        </aside>
+      </section>
+
+      <!-- ============================== WORKSPACE ============================ -->
+      <section class="workspace" id="workspaceView" hidden>
+        <div class="statusbar">
+          <span class="statusbar__dot" aria-hidden="true"></span>
+          <span class="statusbar__text" id="modeText">—</span>
+          <div class="statusbar__actions">
+            <button class="btn btn--small" id="clearDraftBtn" type="button" hidden>清除本地草稿</button>
+            <a class="btn btn--small" id="previewDraftBtn" href="../?preview=local" target="_blank" rel="noopener" hidden>预览草稿 ↗</a>
+            <a class="btn btn--small" id="openSiteBtn" href="../" target="_blank" rel="noopener">打开网站 ↗</a>
+            <button class="btn btn--small" id="disconnectBtn" type="button">断开</button>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="sheet__bar">
+            <div class="folders" role="tablist" aria-label="管理模块">
+              <button class="folder is-active" id="fold-tracks" type="button" role="tab" aria-selected="true" aria-controls="panel-tracks" data-fold="tracks">
+                曲目 <span class="folder__count" id="countTracks">0</span>
+              </button>
+              <button class="folder" id="fold-beats" type="button" role="tab" aria-selected="false" aria-controls="panel-beats" data-fold="beats" tabindex="-1">
+                伴奏 <span class="folder__count" id="countBeats">0</span>
+              </button>
+              <button class="folder" id="fold-images" type="button" role="tab" aria-selected="false" aria-controls="panel-images" data-fold="images" tabindex="-1">
+                图片 <span class="folder__count" id="countImages">0</span>
+              </button>
+              <button class="folder" id="fold-display" type="button" role="tab" aria-selected="false" aria-controls="panel-display" data-fold="display" tabindex="-1">
+                展示
+              </button>
+            </div>
+            <div class="sheet__actions">
+              <span class="dirty" id="dirtyText">已同步</span>
+              <button class="btn btn--small" id="undoBtn" type="button" disabled>撤销</button>
+              <button class="btn btn--primary" id="publishBtn" type="button" disabled>发布更改</button>
+            </div>
+          </div>
+
+          <div class="sheet__body" id="workspaceBody">
+            <!-- 曲目 -->
+            <section class="panel" id="panel-tracks" role="tabpanel" aria-labelledby="fold-tracks">
+              <div class="panel__head">
+                <div>
+                  <h2>曲目</h2>
+                  <p>主曲目列表。这里的顺序就是公开页 TRACKS 的显示顺序。</p>
+                </div>
+                <button class="btn btn--primary" type="button" data-add="tracks">＋ 添加曲目</button>
+              </div>
+              <div class="item-list" id="list-tracks"></div>
+            </section>
+
+            <!-- 伴奏 -->
+            <section class="panel" id="panel-beats" role="tabpanel" aria-labelledby="fold-beats" hidden>
+              <div class="panel__head">
+                <div>
+                  <h2>伴奏</h2>
+                  <p>伴奏列表。这里的顺序就是公开页 BEATS 的显示顺序。</p>
+                </div>
+                <button class="btn btn--primary" type="button" data-add="beats">＋ 添加伴奏</button>
+              </div>
+              <div class="item-list" id="list-beats"></div>
+            </section>
+
+            <!-- 图片 -->
+            <section class="panel" id="panel-images" role="tabpanel" aria-labelledby="fold-images" hidden>
+              <div class="panel__head">
+                <div>
+                  <h2>图片素材</h2>
+                  <p>封面、站点图标和壁纸都来自这个素材库。替换图片会自动换用新文件名，避免浏览器继续显示旧缓存。</p>
+                </div>
+                <button class="btn btn--primary" id="uploadImagesBtn" type="button">＋ 上传图片</button>
+              </div>
+              <div class="dropzone" id="imageDropzone" role="button" tabindex="0" aria-label="上传图片">
+                把图片拖到这里，或点击选择文件 · PNG / JPG / WebP / GIF / SVG / AVIF · 单张 ≤ 8 MB
+              </div>
+              <div class="asset-grid" id="assetGrid"></div>
+              <div class="empty-box" id="assetEmpty" hidden>还没有图片素材。上传一张图片，就可以把它用作封面、站点图标或桌面壁纸。</div>
+            </section>
+
+            <!-- 展示 -->
+            <section class="panel" id="panel-display" role="tabpanel" aria-labelledby="fold-display" hidden>
+              <div class="panel__head">
+                <div>
+                  <h2>展示</h2>
+                  <p>更新公开页的站点名称、配色、图标与桌面背景。公开页不会出现任何额外文案。</p>
+                </div>
+              </div>
+
+              <form class="display-form" id="displayForm" novalidate autocomplete="off">
+                <fieldset class="group">
+                  <legend>站点名称</legend>
+                  <label class="field">
+                    <span class="field__label">显示名称</span>
+                    <input class="input input--name" id="siteNameInput" type="text" maxlength="48" spellcheck="false" placeholder="dr0ws">
+                  </label>
+                  <p class="hint">显示在窗口标题栏和浏览器标签页。留空会恢复为 <code>dr0ws</code>。</p>
+                </fieldset>
+
+                <fieldset class="group">
+                  <legend>配色</legend>
+                  <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="站点配色"></div>
+                </fieldset>
+
+                <fieldset class="group">
+                  <legend>图像</legend>
+                  <div class="display-row">
+                    <div class="display-row__info">
+                      <b>站点图标</b>
+                      <span>显示在标题栏左侧和浏览器标签页，建议 1:1 方形图片。</span>
+                    </div>
+                    <div class="display-row__pick">
+                      <img class="pick-thumb pick-thumb--icon" id="iconPreview" alt="">
+                      <button class="btn btn--small" id="pickIconBtn" type="button">选择图片</button>
+                      <button class="btn btn--small" id="resetIconBtn" type="button">恢复默认</button>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="group">
+                  <legend>背景</legend>
+                  <div class="bg-types" id="bgTypeGroup" role="radiogroup" aria-label="背景类型">
+                    <button class="bg-type" type="button" role="radio" aria-checked="false" data-bg-type="video">
+                      <span class="bg-type__icon bg-type__icon--video" aria-hidden="true"></span>
+                      <span class="bg-type__text"><b>动态视频</b><span>静音循环，铺满窗口背后的桌面</span></span>
+                    </button>
+                    <button class="bg-type" type="button" role="radio" aria-checked="false" data-bg-type="image">
+                      <span class="bg-type__icon bg-type__icon--image" aria-hidden="true"></span>
+                      <span class="bg-type__text"><b>静态图片</b><span>一张铺满桌面的图片</span></span>
+                    </button>
+                    <button class="bg-type" type="button" role="radio" aria-checked="false" data-bg-type="theme">
+                      <span class="bg-type__icon bg-type__icon--theme" aria-hidden="true"></span>
+                      <span class="bg-type__text"><b>主题纯色</b><span>跟随配色的 Win95 抖动底纹</span></span>
+                    </button>
+                  </div>
+
+                  <div class="bg-pane" id="bgPane-video" data-bg-pane="video" hidden>
+                    <div class="display-row">
+                      <div class="display-row__info">
+                        <b>背景视频</b>
+                        <span>MP4 / WebM，静音循环播放。建议 720p 左右、30 MB 以内，页面加载更快。</span>
+                      </div>
+                      <div class="display-row__pick">
+                        <div class="pick-thumb pick-thumb--video is-empty" id="bgVideoPreview" role="img" aria-label="背景视频预览">
+                          <video id="bgVideoPreviewEl" muted loop playsinline preload="metadata" tabindex="-1"></video>
+                        </div>
+                        <button class="btn btn--small" id="pickVideoBtn" type="button">选择视频</button>
+                        <button class="btn btn--small" id="removeVideoBtn" type="button">移除</button>
+                      </div>
+                    </div>
+                    <p class="hint" id="bgVideoName">未选择视频</p>
+                  </div>
+
+                  <div class="bg-pane" id="bgPane-image" data-bg-pane="image" hidden>
+                    <div class="display-row">
+                      <div class="display-row__info">
+                        <b>背景图片</b>
+                        <span>铺满窗口背后的桌面；不设置时会回落到主题底纹。</span>
+                      </div>
+                      <div class="display-row__pick">
+                        <div class="pick-thumb pick-thumb--wall" id="wallPreview" role="img" aria-label="背景图片预览"></div>
+                        <button class="btn btn--small" id="pickWallBtn" type="button">选择图片</button>
+                        <button class="btn btn--small" id="clearWallBtn" type="button">移除</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-pane" id="bgPane-theme" data-bg-pane="theme" hidden>
+                    <p class="hint">使用「配色」自带的 Win95 纯色抖动底纹，颜色随上方配色变化；不会加载图片或视频。</p>
+                  </div>
+                </fieldset>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================== DIALOGS ================================ -->
+  <dialog class="win-dialog" id="trackDialog" aria-labelledby="trackDialogTitle">
+    <form id="trackForm" novalidate autocomplete="off">
+      <div class="dialog__titlebar">
+        <span class="dialog__title" id="trackDialogTitle">添加曲目</span>
+        <button class="dialog__close" id="trackDialogClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="dialog__body">
+        <div class="form-error" id="trackError" role="alert" hidden></div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field__label">标题</span>
+            <input class="input" id="trackTitle" type="text" maxlength="80" spellcheck="false" placeholder="曲目或伴奏名称">
+          </label>
+
+          <div class="field">
+            <span class="field__label">封面（可选）</span>
+            <div class="cover-picker">
+              <div class="cover-picker__thumb"><img id="trackCoverPreview" alt=""></div>
+              <div class="cover-picker__info">
+                <div class="cover-picker__name" id="trackCoverName">未选择封面</div>
+                <div class="btn-row">
+                  <button class="btn btn--small" id="trackCoverPick" type="button">选择图片</button>
+                  <button class="btn btn--small" id="trackCoverClear" type="button">移除封面</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label">音频文件</span>
+            <div class="audio-picker">
+              <div class="audio-picker__file" id="trackAudioInfo">尚未选择音频</div>
+              <button class="btn btn--small" id="trackAudioPick" type="button">选择音频</button>
+            </div>
+            <p class="hint">支持 MP3 / WAV / OGG / M4A / AAC / FLAC / OPUS，单个文件 ≤ 30 MB；时长会自动读取。</p>
+          </div>
+        </div>
+      </div>
+      <div class="dialog__footer">
+        <button class="btn" id="trackCancel" type="button">取消</button>
+        <button class="btn btn--primary" id="trackSave" type="submit">确定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="win-dialog picker-dialog" id="assetDialog" aria-labelledby="assetDialogTitle">
+    <div class="dialog__titlebar">
+      <span class="dialog__title" id="assetDialogTitle">选择图片</span>
+      <button class="dialog__close" id="assetDialogClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog__body">
+      <div class="picker-grid" id="pickerGrid"></div>
+      <div class="empty-box" id="pickerEmpty" hidden>还没有图片素材，先上传一张。</div>
+    </div>
+    <div class="dialog__footer dialog__footer--picker">
+      <button class="btn" id="pickerNoneBtn" type="button">不使用</button>
+      <button class="btn" id="pickerCancelBtn" type="button">取消</button>
+    </div>
+  </dialog>
+
+  <dialog class="win-dialog picker-dialog" id="videoDialog" aria-labelledby="videoDialogTitle">
+    <div class="dialog__titlebar">
+      <span class="dialog__title" id="videoDialogTitle">选择背景视频</span>
+      <button class="dialog__close" id="videoDialogClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog__body">
+      <div class="picker-grid picker-grid--video" id="videoPickerGrid"></div>
+      <div class="empty-box" id="videoPickerEmpty" hidden>还没有背景视频，上传一个 MP4 / WebM 试试。</div>
+    </div>
+    <div class="dialog__footer dialog__footer--picker">
+      <button class="btn" id="videoPickerCancelBtn" type="button">取消</button>
+    </div>
+  </dialog>
+
+  <dialog class="win-dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog__titlebar">
+      <span class="dialog__title" id="confirmTitle">请确认</span>
+      <button class="dialog__close" id="confirmClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog__body confirm__body">
+      <div class="confirm__icon" aria-hidden="true">!</div>
+      <p class="confirm__message" id="confirmMessage"></p>
+    </div>
+    <div class="dialog__footer">
+      <button class="btn" id="confirmCancel" type="button">取消</button>
+      <button class="btn btn--primary" id="confirmOk" type="button">确定</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <input type="file" id="audioUploadInput" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm,audio/*" hidden>
+  <input type="file" id="imageUploadInput" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.avif,image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" multiple hidden>
+  <input type="file" id="replaceImageInput" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.avif,image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" hidden>
+  <input type="file" id="pickerUploadInput" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.avif,image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" hidden>
+  <input type="file" id="videoUploadInput" accept=".mp4,.webm,video/mp4,video/webm" hidden>
+
+  <script src="js/github-provider.js"></script>
+  <script src="js/local-provider.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

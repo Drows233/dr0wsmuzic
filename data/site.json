@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "site": {
+    "name": "dr0ws",
+    "theme": "teal",
+    "icon": "assets/images/icon.svg",
+    "wallpaper": "",
+    "background": {
+      "type": "video",
+      "video": "assets/video/glitch-zoom-2ee7e6.mp4"
+    }
+  },
+  "tracks": [
+    {
+      "id": "trk_afterglow",
+      "title": "afterglow",
+      "audio": "assets/audio/afterglow.mp3",
+      "cover": "assets/images/afterglow.svg",
+      "duration": 29.471
+    },
+    {
+      "id": "trk_glass_elevator",
+      "title": "glass elevator",
+      "audio": "assets/audio/glass-elevator.mp3",
+      "cover": "assets/images/glass-elevator.svg",
+      "duration": 26.4
+    },
+    {
+      "id": "trk_sodium_light",
+      "title": "sodium light",
+      "audio": "assets/audio/sodium-light.mp3",
+      "cover": "assets/images/sodium-light.svg",
+      "duration": 29.6
+    },
+    {
+      "id": "trk_sleep_mode",
+      "title": "sleep mode",
+      "audio": "assets/audio/sleep-mode.mp3",
+      "cover": "assets/images/sleep-mode.svg",
+      "duration": 30.5
+    }
+  ],
+  "beats": [
+    {
+      "id": "bt_midnight_dial_up",
+      "title": "midnight dial-up",
+      "audio": "assets/audio/midnight-dial-up.mp3",
+      "cover": "assets/images/midnight-dial-up.svg",
+      "duration": 27.567
+    },
+    {
+      "id": "bt_pixel_dust",
+      "title": "pixel dust",
+      "audio": "assets/audio/pixel-dust.mp3",
+      "cover": "assets/images/pixel-dust.svg",
+      "duration": 26.455
+    },
+    {
+      "id": "bt_cold_open",
+      "title": "cold open",
+      "audio": "assets/audio/cold-open.mp3",
+      "cover": "assets/images/cold-open.svg",
+      "duration": 24.9
+    },
+    {
+      "id": "bt_candy_chrome",
+      "title": "candy chrome",
+      "audio": "assets/audio/candy-chrome.mp3",
+      "cover": "assets/images/candy-chrome.svg",
+      "duration": 24.8
+    }
+  ]
+}

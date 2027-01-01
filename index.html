@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#008080" id="themeColor">
+  <title>dr0ws</title>
+  <link rel="icon" id="favicon" href="assets/images/icon.svg">
+  <link rel="preload" href="assets/fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Silkscreen-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <div class="backdrop" id="backdrop" aria-hidden="true" hidden>
+      <video class="backdrop__video" id="backdropVideo" muted loop playsinline preload="metadata" tabindex="-1" disablepictureinpicture></video>
+    </div>
+    <main class="window" id="app" aria-label="dr0ws">
+      <header class="titlebar">
+        <img class="titlebar__icon" id="siteIcon" src="assets/images/icon.svg" alt="" width="16" height="16">
+        <h1 class="titlebar__title" id="siteName">dr0ws</h1>
+      </header>
+
+      <div class="window__body">
+        <div class="scope" id="scope" aria-hidden="true">
+          <canvas id="oscilloscope"></canvas>
+        </div>
+
+        <section class="deck" aria-label="Player">
+          <div class="now">
+            <div class="now__cover">
+              <img id="nowCover" alt="" width="56" height="56">
+            </div>
+            <div class="now__main">
+              <div class="now__title" id="nowTitle" aria-live="polite">&mdash;</div>
+              <div class="seek">
+                <span class="time" id="timeCurrent">0:00</span>
+                <input class="range" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+                <span class="time time--total" id="timeTotal">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="controls__transport">
+              <button class="btn btn--icon" id="prevBtn" type="button" aria-label="Previous" title="Previous" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3z"/><polygon points="13,2 13,14 6,8"/></svg>
+              </button>
+              <button class="btn btn--play" id="playBtn" type="button" aria-label="Play" title="Play" disabled>
+                <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,2 4,14 13,8"/></svg>
+                <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+              </button>
+              <button class="btn btn--icon" id="nextBtn" type="button" aria-label="Next" title="Next" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 3,14 10,8"/><path d="M11 2h2v12h-2z"/></svg>
+              </button>
+            </div>
+
+            <div class="controls__volume">
+              <button class="btn btn--icon btn--volume" id="muteBtn" type="button" aria-label="Mute" title="Mute">
+                <svg class="icon-volume" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M1 6h2v4H1zM3 4h2v8H3zM5 2h2v12H5z"/>
+                  <path d="M9 7h1v2H9zM11 5h1v6h-1zM13 3h1v10h-1z"/>
+                </svg>
+                <svg class="icon-muted" viewBox="0 0 16 16" aria-hidden="true" hidden>
+                  <path d="M1 6h2v4H1zM3 4h2v8H3zM5 2h2v12H5z"/>
+                  <path d="M9 5h1v1H9zM13 5h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM11 7h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM9 9h1v1H9zM13 9h1v1h-1z"/>
+                </svg>
+              </button>
+              <input class="range range--volume" id="volume" type="range" min="0" max="100" step="1" value="80" aria-label="Volume">
+            </div>
+          </div>
+        </section>
+
+        <section class="library" aria-label="Library">
+          <div class="tabs" role="tablist" aria-label="Library">
+            <button class="tab is-active" id="tab-tracks" type="button" role="tab" aria-selected="true" aria-controls="panel" data-tab="tracks">
+              TRACKS <span class="tab__count" id="countTracks">00</span>
+            </button>
+            <button class="tab" id="tab-beats" type="button" role="tab" aria-selected="false" aria-controls="panel" data-tab="beats" tabindex="-1">
+              BEATS <span class="tab__count" id="countBeats">00</span>
+            </button>
+          </div>
+          <div class="list" id="panel" role="tabpanel" aria-labelledby="tab-tracks" tabindex="-1">
+            <ol class="tracks" id="trackList"></ol>
+            <div class="list__empty" id="emptyState" hidden>NO SIGNAL<span class="blink">_</span></div>
+          </div>
+        </section>
+      </div>
+
+      <audio id="audio" preload="metadata" playsinline></audio>
+    </main>
+  </div>
+</body>
+</html>
