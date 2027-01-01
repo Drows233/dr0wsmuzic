@@ -2,7 +2,7 @@
   "version": 1,
   "site": {
     "name": "dr0ws",
-    "theme": "teal",
+    "theme": "mono",
     "icon": "assets/images/icon.svg",
     "wallpaper": "",
     "background": {
@@ -28,32 +28,11 @@
       "duration": 124.017
     },
     {
-      "id": "bt_free_emopiano",
-      "title": "♰Free♰ emopiano * digi * msk type beat",
-      "audio": "assets/audio/free-emopiano-digi-msk-type-beat-e61131.mp3",
-      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
-      "duration": 173.562
-    },
-    {
-      "id": "bt_jump_high",
-      "title": "\"JUMP HIGH~\"digicore type beat",
-      "audio": "assets/audio/jump-high-digicore-type-beat-1dc05e.mp3",
-      "cover": "assets/images/jump-high-digicore-type-beat-4ea05e.jpg",
-      "duration": 153.186
-    },
-    {
-      "id": "bt_insanity",
-      "title": "Insanity",
-      "audio": "assets/audio/insanity-73e887.mp3",
-      "cover": "assets/images/insanity-e1dc7e.jpg",
-      "duration": 150.857
-    },
-    {
-      "id": "bt_lllets_gooo",
-      "title": "\"LLLET'S GOOO\" digicore type beat",
-      "audio": "assets/audio/lllets-gooo-digicore-type-beat-d7b66a.mp3",
-      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
-      "duration": 142.861
+      "id": "bt_hyperpop_ginseng",
+      "title": "hyperpop * ginseng type beat",
+      "audio": "assets/audio/hyperpop-ginseng-type-beat-f80738.mp3",
+      "cover": "assets/images/hyperpop-ginseng-type-beat-fc1a2a.jpg",
+      "duration": 122.312
     },
     {
       "id": "bt_trendy_type_beat",
@@ -63,13 +42,6 @@
       "duration": 198.686
     },
     {
-      "id": "bt_never_and_ever",
-      "title": "\"never and ever\"plug*digicore type beat",
-      "audio": "assets/audio/never-and-ever-plug-digicore-type-beat-0b0d82.mp3",
-      "cover": "assets/images/never-and-ever-plug-digicore-type-beat-1aa60e.jpg",
-      "duration": 236.688
-    },
-    {
       "id": "bt_greyrock",
       "title": "greyrock * tewiq type beat",
       "audio": "assets/audio/greyrock-tewiq-type-beat-7c693d.mp3",
@@ -77,11 +49,53 @@
       "duration": 190.248
     },
     {
+      "id": "bt_jump_high",
+      "title": "\"JUMP HIGH~\"digicore type beat",
+      "audio": "assets/audio/jump-high-digicore-type-beat-1dc05e.mp3",
+      "cover": "assets/images/jump-high-digicore-type-beat-4ea05e.jpg",
+      "duration": 153.186
+    },
+    {
+      "id": "bt_free_emopiano",
+      "title": "♰Free♰ emopiano * digi * msk type beat",
+      "audio": "assets/audio/free-emopiano-digi-msk-type-beat-e61131.mp3",
+      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
+      "duration": 173.562
+    },
+    {
       "id": "bt_absolute_zero",
       "title": "Absolute ZERO",
       "audio": "assets/audio/absolute-zero-df0ccc.mp3",
       "cover": "assets/images/absolute-zero-6b26e6.jpg",
       "duration": 173.677
+    },
+    {
+      "id": "bt_insanity",
+      "title": "Insanity",
+      "audio": "assets/audio/insanity-73e887.mp3",
+      "cover": "assets/images/insanity-e1dc7e.jpg",
+      "duration": 150.857
+    },
+    {
+      "id": "bt_trendy_digicore",
+      "title": "trendy * digicore type beat",
+      "audio": "assets/audio/trendy-digicore-type-beat-2c7631.mp3",
+      "cover": "assets/images/asianrock-hyperpop-dr0ws-beat-c3c5da.jpg",
+      "duration": 125.502
+    },
+    {
+      "id": "bt_lllets_gooo",
+      "title": "\"LLLET'S GOOO\" digicore type beat",
+      "audio": "assets/audio/lllets-gooo-digicore-type-beat-d7b66a.mp3",
+      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
+      "duration": 142.861
+    },
+    {
+      "id": "bt_never_and_ever",
+      "title": "\"never and ever\"plug*digicore type beat",
+      "audio": "assets/audio/never-and-ever-plug-digicore-type-beat-0b0d82.mp3",
+      "cover": "assets/images/never-and-ever-plug-digicore-type-beat-1aa60e.jpg",
+      "duration": 236.688
     },
     {
       "id": "bt_asianrock",
@@ -98,18 +112,18 @@
       "duration": 132.436
     },
     {
-      "id": "bt_trendy_digicore",
-      "title": "trendy * digicore type beat",
-      "audio": "assets/audio/trendy-digicore-type-beat-2c7631.mp3",
-      "cover": "assets/images/asianrock-hyperpop-dr0ws-beat-c3c5da.jpg",
-      "duration": 125.502
+      "id": "bt_mycu0nlu5e0e",
+      "title": "逃离也许是勇气 emopiano yandere digicore type beat - dr0ws",
+      "audio": "assets/audio/emopiano-yandere-digicor-af80b3.mp3",
+      "cover": "assets/images/emopiano-yandere-d-cover-4d1279.jpg",
+      "duration": 173.337
     },
     {
-      "id": "bt_hyperpop_ginseng",
-      "title": "hyperpop * ginseng type beat",
-      "audio": "assets/audio/hyperpop-ginseng-type-beat-f80738.mp3",
-      "cover": "assets/images/hyperpop-ginseng-type-beat-fc1a2a.jpg",
-      "duration": 122.312
+      "id": "bt_mycu0sav944a",
+      "title": "[FREE] hug me dairy digicore type beat - dr0ws",
+      "audio": "assets/audio/free-hug-me-dairy-digico-7bd4be.mp3",
+      "cover": "assets/images/free-hug-me-dairy-cover-eddb2b.png",
+      "duration": 172.715
     },
     {
       "id": "bt_i_need_space",
