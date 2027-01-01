@@ -245,7 +245,7 @@ Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub �
 - 示波器是真实音频波形（`AnalyserNode.getByteTimeDomainData`），暂停时显示缓慢起伏的基线；开启「减少动态效果」的系统设置时动画会停下。
 - 键盘（焦点不在按钮/输入框上时）：空格控制最近操作的那个窗口的播放/暂停，`← / →` 后退/前进 5 秒；锁屏/媒体键通过 `MediaSession` 与当前发声的窗口同步歌名与封面。
 - 地址栏 hash `#tracks` / `#beats` / `#links` 打开时会滚动到对应窗口，可直接分享。
-- 窗口带有悬浮阴影，并且**持续缓慢上下浮动**（三个窗口的浮动节奏错开，不是同步的）；鼠标悬停或键盘聚焦时在浮动基础上再上浮 5px、阴影加深。开启「减少动态效果」时浮动与上浮动效全部取消。
+- 窗口是静止的悬浮卡片：带多层柔和投影（悬浮阴影），但没有任何浮动、上浮或过渡动画，鼠标悬停不会移动窗口。
 - 底部 `LINKS` 窗口列出 Instagram、哔哩哔哩、网易云音乐、抖音、SoundCloud，点击在新标签页打开（`target="_blank" rel="noopener noreferrer"`）。每条左侧显示对应平台的官网 logo（`assets/images/links/` 下的 `instagram.png`、`bilibili.ico`、`netease.ico`、`douyin.ico`、`soundcloud.ico`），文字与链接直接写在 `index.html` 的 `.links` 里。
 - 桌面背景按 `site.background` 渲染：动态视频（静音循环、铺满、加载完成后淡入）/ 静态图片 / 主题纯色；视频或图片加载失败时逐级回退，不会出现空桌面。系统开启「减少动态效果」时视频停在首帧不播放。
 - 页面不含任何宣传语、统计或第三方脚本；标题栏只显示 `site.name` 加窗口名（`TRACKS` / `BEATS` / `LINKS`）。

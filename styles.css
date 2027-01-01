@@ -247,7 +247,7 @@ input {
 }
 
 /* --------------------------------------------------------------------------
-   Window — floating cards: soft depth, constant slow bob, extra hover lift
+   Window — floating cards: soft depth, static (no motion)
    -------------------------------------------------------------------------- */
 
 .window {
@@ -266,59 +266,6 @@ input {
     0 3px 0 rgba(3, 8, 14, 0.28),
     0 14px 28px rgba(3, 8, 14, 0.34),
     0 36px 68px -16px rgba(3, 8, 14, 0.44);
-  --float-distance: 6px;
-  --float-duration: 6.8s;
-  --float-delay: 0s;
-  translate: 0 0;
-  animation: window-float var(--float-duration) ease-in-out var(--float-delay) infinite alternate;
-  transition: transform 0.28s ease, box-shadow 0.28s ease;
-  will-change: transform;
-}
-
-/* Stagger each window so the three cards drift out of sync. */
-#win-beats {
-  --float-distance: 7px;
-  --float-duration: 7.6s;
-  --float-delay: -2.4s;
-}
-
-#win-links {
-  --float-distance: 5px;
-  --float-duration: 6.2s;
-  --float-delay: -4.1s;
-}
-
-@keyframes window-float {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 0 calc(var(--float-distance) * -1);
-  }
-}
-
-.window:hover,
-.window:focus-within {
-  transform: translateY(-5px);
-  box-shadow:
-    inset -1px -1px var(--win-dark),
-    inset 1px 1px var(--win-light),
-    inset -2px -2px var(--win-shadow),
-    inset 2px 2px var(--win-mid),
-    0 7px 0 rgba(3, 8, 14, 0.22),
-    0 26px 48px rgba(3, 8, 14, 0.4),
-    0 60px 98px -18px rgba(3, 8, 14, 0.5);
-}
-
-/* Invisible strip under the window: keeps the pointer "inside" while the
-   window bobs / lifts, so hovering the bottom edge never flickers. */
-.window::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -14px;
-  left: 0;
-  height: 14px;
 }
 
 .titlebar {
@@ -1318,13 +1265,6 @@ input {
 
   .backdrop {
     transition: none;
-  }
-
-  .window {
-    animation: none !important;
-    translate: none !important;
-    transform: none !important;
-    transition: none !important;
   }
 
   .btn,
