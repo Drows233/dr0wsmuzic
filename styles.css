@@ -235,6 +235,7 @@ input {
   object-fit: cover;
   object-position: center;
   background: #05070f;
+  will-change: transform;
 }
 
 .backdrop::after {
@@ -699,7 +700,7 @@ input {
 }
 
 /* --------------------------------------------------------------------------
-   Library — grouped by year, then month; the page itself scrolls
+   Library — a flat list in admin order; the page itself scrolls
    -------------------------------------------------------------------------- */
 
 .library {
@@ -717,61 +718,8 @@ input {
   box-shadow: var(--bevel-field);
 }
 
-.list__groups {
+.list__body {
   min-height: 0;
-}
-
-.year-group {
-  margin: 0;
-  padding: 0;
-}
-
-.year-group + .year-group {
-  margin-top: 2px;
-}
-
-.year-group__title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 9px 10px 5px;
-  color: #101010;
-  font-family: var(--font-pixel);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-}
-
-.year-group__title::after {
-  content: "";
-  flex: 1;
-  height: 2px;
-  background: repeating-linear-gradient(to right, var(--win-shadow) 0 4px, transparent 4px 8px);
-  opacity: 0.55;
-}
-
-.month-group {
-  margin: 0;
-  padding: 0;
-}
-
-.month-group__title {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 5px 10px 5px 16px;
-  color: #1a1a1a;
-  font-family: var(--font-pixel);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-  background: #efefef;
-  box-shadow:
-    inset 0 1px #ffffff,
-    inset 0 -1px var(--win-shadow);
 }
 
 .tracks {
@@ -1162,14 +1110,6 @@ input {
 
   .range--volume {
     width: 72px;
-  }
-
-  .year-group__title {
-    padding: 8px 8px 4px;
-  }
-
-  .month-group__title {
-    padding-left: 12px;
   }
 
   .row {

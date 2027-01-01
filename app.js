@@ -16,10 +16,6 @@
     mono: '#2c2c2c',
   };
   const SECTION_KEYS = ['tracks', 'beats'];
-  const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const UNDATED_LABEL = 'UNDATED';
-  const DATE_PARSE_RE = /^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?$/;
-  const DATE_KEY_RE = /^(\d{4})-(\d{2})$/;
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -85,6 +81,7 @@
   let audioCtx = null;
   let scopePalette = { rgb: '98, 255, 174', line: '#8dffc6', core: '#f2fff8', glow: '#25ff96' };
   let scopeObserver = null;
+  let visObserver = null;
 
   let players = null;
   let activePlayer = null;
@@ -147,21 +144,6 @@
       if (url) return url;
     }
     return section === 'beats' ? FALLBACK_BEAT : FALLBACK_TRACK;
-  }
-
-  function normalizeDate(raw) {
-    if (typeof raw !== 'string') return '';
-    const match = DATE_PARSE_RE.exec(raw.trim());
-    if (!match) return '';
-    const month = Number(match[2]);
-    if (month < 1 || month > 12) return '';
-    return `${match[1]}-${String(month).padStart(2, '0')}`;
-  }
-
-  function parseDate(date) {
-    const match = DATE_KEY_RE.exec(date || '');
-    if (!match) return null;
-    return { year: Number(match[1]), month: Number(match[2]) };
   }
 
   /* ------------------------------------------------------------------------
@@ -262,7 +244,6 @@
         title,
         audio: src,
         cover: typeof entry.cover === 'string' ? entry.cover.trim() : '',
-        date: normalizeDate(entry.date),
         duration: Number.isFinite(dur) && dur > 0 ? dur : 0,
       });
     });
@@ -528,7 +509,7 @@
       scopeEl: $('scope-' + section),
       canvas: $('scope-canvas-' + section),
       list: $('list-' + section),
-      groups: $('groups-' + section),
+      listBody: $('list-body-' + section),
       empty: $('empty-' + section),
       count: $('count-' + section),
       win: $('win-' + section),
@@ -538,10 +519,12 @@
       isPlaying: false,
       isSeeking: false,
       trackError: false,
+      visible: true,
+      dirty: true,
       queue: [],
       graph: null,
       waveData: null,
-      scope: { canvas: null, ctx: null, w: 0, h: 0, dpr: 1, energy: 0, gain: 1 },
+      scope: { canvas: null, ctx: null, w: 0, h: 0, dpr: 1, energy: 0, gain: 1, lastPaint: 0, bloom: null, bloomKey: '', points: null },
     };
     p.scope.canvas = p.canvas;
     p.iconPlay = p.playBtn.querySelector('.icon-play');
@@ -556,28 +539,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Library ordering — grouped by year, then month (newest first)
-     ------------------------------------------------------------------------ */
-
-  function buildGroups(items) {
-    const map = new Map();
-    const undated = [];
-    items.forEach((item) => {
-      const d = parseDate(item.date);
-      if (!d) {
-        undated.push(item);
-        return;
-      }
-      const key = `${d.year}-${String(d.month).padStart(2, '0')}`;
-      if (!map.has(key)) map.set(key, { year: d.year, month: d.month, items: [] });
-      map.get(key).items.push(item);
-    });
-    const groups = Array.from(map.values()).sort((a, b) => b.year - a.year || b.month - a.month);
-    return { groups, undated };
-  }
-
-  /* ------------------------------------------------------------------------
-     Library rendering
+     Library rendering — flat list, in the order the admin stores it
      ------------------------------------------------------------------------ */
 
   function rowFor(p, id) {
@@ -636,72 +598,23 @@
 
   function renderList(p) {
     const items = getItems(p.section);
-    const { groups, undated } = buildGroups(items);
-    p.queue = [...groups.flatMap((group) => group.items), ...undated];
+    p.queue = items.slice();
 
     const fragment = document.createDocumentFragment();
-    let yearBox = null;
-    let lastYear = null;
-    let index = 0;
-
-    groups.forEach((group) => {
-      if (group.year !== lastYear) {
-        lastYear = group.year;
-        yearBox = document.createElement('section');
-        yearBox.className = 'year-group';
-        yearBox.dataset.year = String(group.year);
-        const heading = document.createElement('h3');
-        heading.className = 'year-group__title';
-        heading.textContent = String(group.year);
-        yearBox.appendChild(heading);
-        fragment.appendChild(yearBox);
-      }
-
-      const monthBox = document.createElement('section');
-      monthBox.className = 'month-group';
-      monthBox.dataset.month = String(group.month).padStart(2, '0');
-
-      const monthHeading = document.createElement('h4');
-      monthHeading.className = 'month-group__title';
-      monthHeading.textContent = MONTH_NAMES[group.month - 1];
-      monthBox.appendChild(monthHeading);
-
+    if (items.length) {
       const list = document.createElement('ol');
       list.className = 'tracks';
-      group.items.forEach((item) => {
-        list.appendChild(makeRow(p, item, index));
-        index += 1;
-      });
-      monthBox.appendChild(list);
-      yearBox.appendChild(monthBox);
-    });
-
-    if (undated.length) {
-      const box = document.createElement('section');
-      box.className = 'year-group year-group--undated';
-      box.dataset.year = 'undated';
-      const heading = document.createElement('h3');
-      heading.className = 'year-group__title';
-      heading.textContent = UNDATED_LABEL;
-      box.appendChild(heading);
-
-      const list = document.createElement('ol');
-      list.className = 'tracks';
-      undated.forEach((item) => {
-        list.appendChild(makeRow(p, item, index));
-        index += 1;
-      });
-      box.appendChild(list);
-      fragment.appendChild(box);
+      items.forEach((item, index) => list.appendChild(makeRow(p, item, index)));
+      fragment.appendChild(list);
     }
 
-    p.groups.replaceChildren(fragment);
+    p.listBody.replaceChildren(fragment);
 
     p.count.textContent = padCount(items.length);
 
     const empty = items.length === 0;
     p.empty.hidden = !empty;
-    p.groups.hidden = empty;
+    p.listBody.hidden = empty;
     p.list.setAttribute('aria-busy', 'false');
 
     syncRows(p);
@@ -1247,6 +1160,9 @@
     s.dpr = dpr;
     p.canvas.width = Math.round(w * dpr);
     p.canvas.height = Math.round(h * dpr);
+    s.bloom = null;
+    s.bloomKey = '';
+    p.dirty = true;
   }
 
   function drawScope(p, nowMs) {
@@ -1287,12 +1203,21 @@
     const energy = s.energy;
     const eased = energy * energy * (3 - 2 * energy);
 
-    // faint phosphor bloom behind the trace
-    const bloom = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.58);
-    bloom.addColorStop(0, `rgba(${palette.rgb}, ${(0.055 + 0.11 * energy).toFixed(3)})`);
-    bloom.addColorStop(1, `rgba(${palette.rgb}, 0)`);
-    ctx.fillStyle = bloom;
+    // Faint phosphor bloom behind the trace. The gradient is cached per size
+    // and only its opacity changes frame to frame.
+    const bloomKey = `${palette.rgb}|${w.toFixed(1)}|${h.toFixed(1)}`;
+    if (s.bloomKey !== bloomKey || !s.bloom) {
+      const bloom = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.58);
+      bloom.addColorStop(0, `rgba(${palette.rgb}, 1)`);
+      bloom.addColorStop(1, `rgba(${palette.rgb}, 0)`);
+      s.bloom = bloom;
+      s.bloomKey = bloomKey;
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.055 + 0.11 * energy;
+    ctx.fillStyle = s.bloom;
     ctx.fillRect(0, 0, w, h);
+    ctx.restore();
 
     const padX = 8;
     const innerW = Math.max(1, w - padX * 2);
@@ -1301,17 +1226,18 @@
     const still = reducedMotion.matches;
     const drift = still ? 0 : t;
 
-    const idleAt = (u) =>
-      Math.sin(u * 0.016 + drift * 1.15) * 1.15 + Math.sin(u * 0.041 - drift * 0.72) * 0.5;
-
     const samples = p.waveData ? p.waveData.length : 0;
     const steps = Math.max(96, Math.round(innerW * 1.35));
-    const points = new Array(steps + 1);
+    let points = s.points;
+    if (!points || points.length < (steps + 1) * 2) {
+      points = new Float32Array((steps + 1) * 2);
+      s.points = points;
+    }
 
     for (let i = 0; i <= steps; i += 1) {
       const u = i / steps;
       const x = padX + u * innerW;
-      const idle = idleAt(x);
+      const idle = Math.sin(x * 0.016 + drift * 1.15) * 1.15 + Math.sin(x * 0.041 - drift * 0.72) * 0.5;
       let y = mid + idle;
       if (samples > 0) {
         const idx = Math.min(samples - 1, Math.round(u * (samples - 1)));
@@ -1319,58 +1245,60 @@
         const realY = clamp(mid + v * amp * s.gain, 4, h - 4);
         y = mid + idle * (1 - eased) + (realY - mid) * eased;
       }
-      points[i] = [x, y];
+      points[i * 2] = x;
+      points[i * 2 + 1] = y;
     }
 
-    const trace = () => {
-      ctx.beginPath();
-      ctx.moveTo(points[0][0], points[0][1]);
-      for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i][0], points[i][1]);
-    };
-
+    // The neon halo is built from a few translucent wide strokes instead of
+    // canvas shadowBlur — same soft glow, a fraction of the per-frame GPU cost.
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    const trace = (lineWidth, strokeStyle, alpha) => {
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 1; i <= steps; i += 1) ctx.lineTo(points[i * 2], points[i * 2 + 1]);
+      ctx.stroke();
+    };
 
-    // wide phosphor halo
     ctx.save();
-    ctx.globalAlpha = 0.3 + 0.34 * eased;
-    ctx.strokeStyle = palette.glow;
-    ctx.shadowColor = palette.glow;
-    ctx.shadowBlur = 18;
-    ctx.lineWidth = 3.8;
-    trace();
-    ctx.stroke();
-    ctx.restore();
-
-    // main trace
-    ctx.save();
-    ctx.globalAlpha = 0.58 + 0.42 * eased;
-    ctx.strokeStyle = palette.line;
-    ctx.shadowColor = palette.glow;
-    ctx.shadowBlur = 8;
-    ctx.lineWidth = 2;
-    trace();
-    ctx.stroke();
-    ctx.restore();
-
-    // white-hot core
-    ctx.save();
-    ctx.globalAlpha = 0.42 + 0.52 * eased;
-    ctx.strokeStyle = palette.core;
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 0.85;
-    trace();
-    ctx.stroke();
+    trace(14, palette.glow, 0.045 + 0.05 * eased);
+    trace(8.5, palette.glow, 0.08 + 0.09 * eased);
+    trace(5, palette.glow, 0.15 + 0.16 * eased);
+    trace(2, palette.line, 0.58 + 0.42 * eased);
+    trace(0.85, palette.core, 0.42 + 0.52 * eased);
     ctx.restore();
   }
 
   function frame(nowMs) {
     window.requestAnimationFrame(frame);
     syncBackdropMotion();
-    if (document.hidden) return;
-    if (!players) return;
-    drawScope(players.tracks, nowMs);
-    drawScope(players.beats, nowMs);
+    if (document.hidden || !players) return;
+
+    SECTION_KEYS.forEach((key) => {
+      const p = players[key];
+      const s = p.scope;
+      if (!p.visible || !s.ctx) return;
+
+      const audible = !p.audio.paused && !p.audio.ended && !p.trackError;
+      const busy = audible || s.energy > 0;
+
+      if (!p.dirty) {
+        if (busy) {
+          /* active playback: paint every frame */
+        } else if (reducedMotion.matches) {
+          return; // static trace is already on screen — nothing to redraw
+        } else if (nowMs - s.lastPaint < 50) {
+          return; // idle drift only needs ~20 fps
+        }
+      }
+
+      p.dirty = false;
+      s.lastPaint = nowMs;
+      drawScope(p, nowMs);
+    });
   }
 
   function initScopes() {
@@ -1394,6 +1322,24 @@
     window.addEventListener('resize', () => {
       SECTION_KEYS.forEach((key) => resizeScope(players[key]));
     });
+
+    // Off-screen scopes do not need to repaint at all.
+    if ('IntersectionObserver' in window) {
+      visObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const key = entry.target === players.beats.scopeEl ? 'beats' : 'tracks';
+            const p = players[key];
+            if (!p) return;
+            p.visible = entry.isIntersecting;
+            if (p.visible) p.dirty = true;
+          });
+        },
+        { rootMargin: '120px 0px' }
+      );
+      SECTION_KEYS.forEach((key) => visObserver.observe(players[key].scopeEl));
+    }
+
     window.requestAnimationFrame(frame);
   }
 

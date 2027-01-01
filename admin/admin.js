@@ -144,7 +144,6 @@
     trackDialogClose: $('trackDialogClose'),
     trackError: $('trackError'),
     trackTitle: $('trackTitle'),
-    trackDate: $('trackDate'),
     trackCoverPreview: $('trackCoverPreview'),
     trackCoverName: $('trackCoverName'),
     trackCoverPick: $('trackCoverPick'),
@@ -433,22 +432,6 @@
     if (bg.type === 'image' && !state.site.wallpaper) bg.type = bg.video ? 'video' : 'theme';
   }
 
-  function normalizeDateValue(value) {
-    if (typeof value !== 'string') return '';
-    const raw = value.trim();
-    if (!raw) return '';
-    const match = /^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?$/.exec(raw);
-    if (!match) return '';
-    const month = Number(match[2]);
-    if (month < 1 || month > 12) return '';
-    return `${match[1]}-${String(month).padStart(2, '0')}`;
-  }
-
-  function currentMonthValue() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  }
-
   function normalizeItem(raw, index, prefix) {
     if (!raw || typeof raw !== 'object') return null;
     const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 80) : '';
@@ -461,7 +444,6 @@
       title,
       audio,
       cover: typeof raw.cover === 'string' ? raw.cover.trim() : '',
-      date: normalizeDateValue(raw.date),
       duration: Number.isFinite(dur) && dur > 0 ? Math.round(dur * 1000) / 1000 : 0,
     };
   }
@@ -511,7 +493,6 @@
             title: String(item.title || '').trim().slice(0, 80),
             audio: String(item.audio || ''),
             cover: String(item.cover || ''),
-            date: normalizeDateValue(item.date),
             duration: Number.isFinite(dur) && dur > 0 ? Math.round(dur * 1000) / 1000 : 0,
           };
         })
@@ -1224,18 +1205,11 @@
       });
       attachFallback(cover, placeholder);
 
-      const metaChildren = [];
-      if (item.date) {
-        metaChildren.push(
-          el('span', { class: 'item-row__date', text: item.date, title: `发布年月 ${item.date}` }),
-          el('span', { class: 'item-row__dot', text: '·', attrs: { 'aria-hidden': 'true' } })
-        );
-      }
-      metaChildren.push(
+      const metaChildren = [
         el('span', { class: 'item-row__file', text: fileName(item.audio), title: item.audio }),
         el('span', { class: 'item-row__dot', text: '·', attrs: { 'aria-hidden': 'true' } }),
-        el('span', { class: 'item-row__dur', text: formatTime(item.duration) })
-      );
+        el('span', { class: 'item-row__dur', text: formatTime(item.duration) }),
+      ];
       const meta = el('div', { class: 'item-row__meta' }, ...metaChildren);
 
       const main = el(
@@ -1527,7 +1501,6 @@
       ? {
           type,
           id: existing.id,
-          date: normalizeDateValue(existing.date),
           cover: existing.cover || '',
           audioPath: existing.audio,
           audioFile: null,
@@ -1540,7 +1513,6 @@
       : {
           type,
           id: null,
-          date: currentMonthValue(),
           cover: '',
           audioPath: '',
           audioFile: null,
@@ -1553,7 +1525,6 @@
 
     ui.trackDialogTitle.textContent = `${existing ? '编辑' : '添加'}${label}`;
     ui.trackTitle.value = existing ? existing.title : '';
-    ui.trackDate.value = dlg.date || '';
     hideTrackError();
     renderTrackDialogCover();
     renderTrackAudioInfo();
@@ -1740,13 +1711,6 @@
       ui.trackTitle.focus();
       return;
     }
-    const dateRaw = ui.trackDate.value.trim();
-    const date = normalizeDateValue(dateRaw);
-    if (dateRaw && !date) {
-      showTrackError('年月格式应为 YYYY-MM，例如 2027-01（也可以留空）。');
-      ui.trackDate.focus();
-      return;
-    }
     if (dlg.audioBusy) {
       showTrackError('正在读取音频信息，请稍候再点确定。');
       return;
@@ -1772,7 +1736,6 @@
       prev.title = title;
       prev.audio = audio;
       prev.cover = dlg.cover || '';
-      prev.date = date;
       prev.duration = Math.round(total * 1000) / 1000;
     } else {
       state[type].push({
@@ -1780,7 +1743,6 @@
         title,
         audio,
         cover: dlg.cover || '',
-        date,
         duration: Math.round(total * 1000) / 1000,
       });
     }
