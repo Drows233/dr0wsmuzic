@@ -136,10 +136,10 @@ Token 的保存位置由连接表单里的「在这台电脑上记住连接」�
 - **勾选（默认）**：Owner / Repository / Branch / Token 存在这台电脑浏览器的 `localStorage`（`dr0ws.admin.creds`），下次打开控制台（线上或桌面快捷方式）会**自动连上仓库**，不用再填；点「断开」或清除浏览器数据即删除。令牌失效（401）时也会自动清掉并退回连接页。
 - **不勾选**：Token 只存在当前标签页的 `sessionStorage`，关闭标签页或点「断开」即清除，下次需要重新粘贴。
 
-Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub 以外的地方。
+Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub 以外的地方。连接时控制台会先验证 Token 真的有写入权限（发一个空 blob 探测，不会产生提交或改动分支内容），权限不够会直接拦在连接页并提示怎么改；也可以从连接页的「管理已有 Token ↗」直接打开 <https://github.com/settings/personal-access-tokens> 修改现有 Token 的权限。
 连接表单会预填当前仓库（Owner `Drows233`、Repository `dr0wsmuzic`、Branch `main`），本地打开控制台时同样如此，正常情况只需要粘贴 Token 一次。
 
-连接失败时控制台会说明原因：401 = Token 无效或过期；403 = 没给 Contents 写权限；404 = 仓库名/分支不对或 Token 没授权给这个仓库。
+连接失败时控制台会说明原因：401 = Token 无效或过期；403 = 没给 Contents 写权限（修改同一个 Token 的权限后即可重试，无需重新生成）；404 = 仓库名/分支不对或 Token 没授权给这个仓库。
 
 ---
 
@@ -277,7 +277,7 @@ Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub �
 | 打开站点 404 | 确认仓库是 public、Pages 的 Branch 选了 `main` 和 `/ (root)`、等 1–2 分钟 |
 | 改了内容但网站还是旧的 | GitHub Pages CDN 有约 1 分钟延迟；音频/图片用了带随机新文件名，强制刷新（Ctrl+F5）一般就能看到 |
 | 控制台发布报 401 | Token 过期或复制不完整，重新生成后连接 |
-| 控制台报 403 | Token 的 Contents 权限不是 Read and write，或 Repository access 没包含这个仓库 |
+| 控制台报 403 | Token 的 Contents 权限不是 Read and write，或 Repository access 没包含这个仓库；去 <https://github.com/settings/personal-access-tokens> 编辑那个 Token，把 Contents 改成 Read and write，保存后直接重试（连接被拦时先重新点一次「连接」） |
 | 发布报冲突 | 仓库在发布前又有了新提交，重新连接后再发布 |
 | 本地试玩看不到草稿 | 草稿按浏览器 + 域名隔离；换浏览器/无痕窗口看不到 |
 | 中文/空格文件名 | 上传后的文件名只保留英文字母数字和连字符，不会出错 |

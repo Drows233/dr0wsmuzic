@@ -111,9 +111,41 @@
       if (!response.ok) {
         if (allow404 && response.status === 404) return null;
         const detail = payload && typeof payload.message === 'string' ? payload.message : text.slice(0, 180);
-        throw new GitHubError(detail || `GitHub API 请求失败（HTTP ${response.status}）`, response.status, payload);
+        const error = new GitHubError(detail || `GitHub API 请求失败（HTTP ${response.status}）`, response.status, payload);
+        // Keep the permission hints GitHub sends so 403s can be explained precisely.
+        if (response.headers && typeof response.headers.get === 'function') {
+          error.acceptedPermissions = response.headers.get('x-accepted-github-permissions') || '';
+          error.oauthScopes = response.headers.get('x-oauth-scopes') || '';
+        }
+        throw error;
       }
       return payload;
+    }
+
+    /**
+     * Probe the token's write permission with an empty, unreferenced blob.
+     * Fine-grained tokens can read the repo while lacking Contents: read and write,
+     * and GitHub's repo `permissions` field reflects the account, not the token.
+     */
+    async verifyWrite() {
+      try {
+        await this.request('POST', `/repos/${this.slug}/git/blobs`, {
+          body: { content: '', encoding: 'base64' },
+        });
+        return true;
+      } catch (error) {
+        if (error instanceof GitHubError && error.status === 403) {
+          if (/rate limit/i.test(String(error.message || ''))) throw error;
+          throw new GitHubError(
+            '这个 Token 没有本站仓库的写入权限（GitHub 返回 403）。请到 GitHub → Settings → Developer settings → Fine-grained tokens 打开这个 Token，把 Repository permissions → Contents 设为 Read and write（若用的是 classic Token 则勾选 repo），保存后再回来连接。',
+            403,
+            error.payload
+          );
+        }
+        // Any other failure here (network hiccup, 5xx, proxy) should not block
+        // entering the console when the read-only load already succeeded.
+        return true;
+      }
     }
 
     /** Validate access and read site.json + the image library. */

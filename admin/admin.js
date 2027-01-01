@@ -730,7 +730,14 @@
     if (lower.includes('rate limit')) return 'GitHub API 请求次数超限了，请等几分钟再试。';
     if (status === 401) return 'Token 无效或已过期（401）。请重新生成一个 Token 后再连接。';
     if (status === 403) {
-      return 'Token 权限不足（403）。请确认已为本仓库授予 Contents: Read and write 权限。';
+      const tokenDenied = /not accessible by personal access token|write access to repository not granted|resource not accessible/i.test(
+        message
+      );
+      const needsContents = error.acceptedPermissions && /contents=write/i.test(error.acceptedPermissions);
+      if (tokenDenied || needsContents) {
+        return 'Token 没有本站仓库的写入权限（403，缺少 Contents: Read and write）。请到 GitHub → Settings → Developer settings → Fine-grained tokens 打开这个 Token，把 Contents 改为 Read and write，保存后直接再点一次发布（若重新生成了 Token 则需要重新连接）。';
+      }
+      return 'Token 权限不足（403）。请确认已为本仓库授予 Contents: Read and write；如果确认权限已开，请检查 Token 是否过期或需要组织 SSO 授权。';
     }
     if (status === 404) {
       return '找不到仓库或 Token 无权访问（404）。请检查 Owner、Repository，以及 Token 是否授权给这个仓库。';
@@ -901,6 +908,7 @@
     try {
       const client = new GitHubProvider({ owner, repo, branch, token });
       const loaded = await client.load();
+      if (!silent) await client.verifyWrite();
 
       provider = client;
       mode = 'github';
@@ -1389,12 +1397,13 @@
 
     const marker = container.querySelector('.item-row.drop-before, .item-row.drop-after');
     const dragged = dragInfo;
+    // Read the marker before clearDragVisuals() strips its drop-* class.
+    const beforeId = marker && marker.classList.contains('drop-before') ? marker.dataset.id : null;
+    const afterId = marker && marker.classList.contains('drop-after') ? marker.dataset.id : null;
     dragInfo = null;
     clearDragVisuals();
 
-    if (!marker) return;
-    const beforeId = marker.classList.contains('drop-before') ? marker.dataset.id : null;
-    const afterId = marker.classList.contains('drop-after') ? marker.dataset.id : null;
+    if (!beforeId && !afterId) return;
     reorderByDrop(type, dragged.id, beforeId, afterId);
   }
 
@@ -2936,7 +2945,7 @@
         5600
       );
     } catch (error) {
-      toast(describeGitHubError(error), 'error', 6500);
+      toast(describeGitHubError(error), 'error', 10000);
     } finally {
       publishing = false;
       ui.workspaceView.classList.remove('is-busy');
