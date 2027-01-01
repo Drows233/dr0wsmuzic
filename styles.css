@@ -1,6 +1,6 @@
 /* ==========================================================================
    dr0ws — public player
-   Windows 95 chrome, flat pixels, one oscilloscope.
+   Windows 95 chrome, flat pixels, two floating players + one links window.
    ========================================================================== */
 
 @font-face {
@@ -160,18 +160,18 @@ input {
 }
 
 /* --------------------------------------------------------------------------
-   Desktop
+   Desktop — a vertically scrollable stack of floating windows
    -------------------------------------------------------------------------- */
 
 .desktop {
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: clamp(14px, 4vh, 40px) clamp(12px, 3vw, 32px);
+  padding: clamp(18px, 4vh, 44px) clamp(12px, 3vw, 32px) clamp(44px, 8vh, 84px);
   background-color: var(--desktop);
   background-image: repeating-conic-gradient(
     rgba(255, 255, 255, 0.035) 0% 25%,
@@ -199,8 +199,18 @@ input {
   background-attachment: fixed;
 }
 
+.desktop__stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.4vh, 36px);
+  width: min(940px, 100%);
+  margin: 0 auto;
+}
+
 /* Moving background (video). Sits between the desktop base colour and the
-   window; a soft scrim above the video keeps the window and any text readable. */
+   windows; a soft scrim above the video keeps the windows and any text readable. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -237,29 +247,58 @@ input {
 }
 
 /* --------------------------------------------------------------------------
-   Window
+   Window — floating cards: soft depth, delicate hover lift
    -------------------------------------------------------------------------- */
 
 .window {
   position: relative;
   z-index: 2;
-  width: min(760px, 100%);
+  width: 100%;
   margin: 0;
   padding: 3px;
   background: var(--win-gray);
+  scroll-margin-top: clamp(14px, 3vh, 28px);
   box-shadow:
     inset -1px -1px var(--win-dark),
     inset 1px 1px var(--win-light),
     inset -2px -2px var(--win-shadow),
     inset 2px 2px var(--win-mid),
-    8px 8px 0 rgba(0, 0, 0, 0.28);
+    0 3px 0 rgba(3, 8, 14, 0.28),
+    0 14px 28px rgba(3, 8, 14, 0.34),
+    0 36px 68px -16px rgba(3, 8, 14, 0.44);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+  will-change: transform;
+}
+
+.window:hover,
+.window:focus-within {
+  transform: translateY(-4px);
+  box-shadow:
+    inset -1px -1px var(--win-dark),
+    inset 1px 1px var(--win-light),
+    inset -2px -2px var(--win-shadow),
+    inset 2px 2px var(--win-mid),
+    0 6px 0 rgba(3, 8, 14, 0.24),
+    0 24px 44px rgba(3, 8, 14, 0.4),
+    0 56px 92px -18px rgba(3, 8, 14, 0.5);
+}
+
+/* Invisible strip under the window: keeps the pointer "inside" while the
+   window is lifted, so hovering the bottom edge never flickers. */
+.window::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 8px;
 }
 
 .titlebar {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 30px;
+  height: 32px;
   padding: 0 8px;
   color: #fff;
   background: linear-gradient(90deg, var(--title-a) 0%, var(--title-b) 100%);
@@ -277,21 +316,58 @@ input {
 }
 
 .titlebar__title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.015em;
+  white-space: nowrap;
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
   transform: translateY(-1px);
+}
+
+.titlebar__slash {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.titlebar__kind {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  opacity: 0.94;
+}
+
+.titlebar__count {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 6px 2px;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 1px 1px rgba(0, 0, 0, 0.35),
+    inset -1px -1px rgba(255, 255, 255, 0.16);
 }
 
 .window__body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 6px 7px 8px;
+  padding: 8px 9px 10px;
 }
 
 /* --------------------------------------------------------------------------
@@ -300,7 +376,7 @@ input {
 
 .scope {
   position: relative;
-  height: clamp(140px, 23vh, 196px);
+  height: clamp(150px, 22vh, 200px);
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 50%, var(--scope-bg-1) 0%, var(--scope-bg-2) 80%);
   isolation: isolate;
@@ -355,7 +431,7 @@ input {
   box-shadow: var(--bevel-field);
 }
 
-#oscilloscope {
+.scope canvas {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -371,7 +447,7 @@ input {
 .deck {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .now {
@@ -383,8 +459,8 @@ input {
 
 .now__cover {
   flex: none;
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   padding: 2px;
   background: var(--scope-bg-2);
   box-shadow: var(--bevel-field);
@@ -407,11 +483,11 @@ input {
 }
 
 .now__title {
-  min-height: 22px;
+  min-height: 24px;
   overflow: hidden;
   color: var(--win-dark);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.012em;
@@ -559,7 +635,7 @@ input {
 
 .controls__volume {
   display: flex;
-  flex: 0 1 138px;
+  flex: 0 1 148px;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
@@ -568,8 +644,8 @@ input {
 
 .range--volume {
   flex: 1;
-  width: 86px;
-  max-width: 92px;
+  width: 92px;
+  max-width: 100px;
 }
 
 .btn {
@@ -592,17 +668,17 @@ input {
 }
 
 .btn--icon {
-  width: 38px;
-  height: 30px;
+  width: 40px;
+  height: 32px;
 }
 
 .btn--play {
-  width: 48px;
-  height: 34px;
+  width: 52px;
+  height: 36px;
 }
 
 .btn--volume {
-  width: 34px;
+  width: 36px;
 }
 
 .btn:hover:not(:disabled) {
@@ -649,7 +725,7 @@ input {
 }
 
 /* --------------------------------------------------------------------------
-   Library
+   Library — grouped by year, then month; the page itself scrolls
    -------------------------------------------------------------------------- */
 
 .library {
@@ -658,96 +734,70 @@ input {
   min-width: 0;
 }
 
-.tabs {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 2px;
-  height: 36px;
-  padding-left: 3px;
-}
-
-.tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 31px;
-  margin: 3px 0 0;
-  padding: 0 14px 1px;
-  color: #000;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  background: var(--win-gray);
-  border: 0;
-  border-radius: 0;
-  box-shadow: var(--bevel-raised);
-  cursor: pointer;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.tab:hover:not(.is-active) {
-  background: #cacaca;
-}
-
-.tab:active:not(.is-active) {
-  padding-top: 1px;
-  box-shadow: var(--bevel-sunken);
-}
-
-.tab:focus-visible {
-  outline: 1px dotted #000;
-  outline-offset: -5px;
-}
-
-.tab.is-active {
-  z-index: 3;
-  height: 36px;
-  margin-top: 0;
-  padding: 0 16px 4px;
-  font-weight: 700;
-}
-
-.tab.is-active::after {
-  content: "";
-  position: absolute;
-  right: 2px;
-  bottom: -3px;
-  left: 2px;
-  height: 6px;
-  background: var(--win-gray);
-  pointer-events: none;
-}
-
-.tab__count {
-  padding-top: 1px;
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  opacity: 0.62;
-}
-
-.tab.is-active .tab__count {
-  opacity: 0.72;
-}
-
 .list {
   position: relative;
-  z-index: 1;
-  min-height: 136px;
-  max-height: clamp(136px, 27vh, 244px);
-  margin-top: -2px;
-  padding: 2px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  min-height: 132px;
+  padding: 2px 2px 4px;
+  overflow: visible;
   background: #fff;
   box-shadow: var(--bevel-field);
+}
+
+.list__groups {
+  min-height: 0;
+}
+
+.year-group {
+  margin: 0;
+  padding: 0;
+}
+
+.year-group + .year-group {
+  margin-top: 2px;
+}
+
+.year-group__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 10px 5px;
+  color: #101010;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.year-group__title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(to right, var(--win-shadow) 0 4px, transparent 4px 8px);
+  opacity: 0.55;
+}
+
+.month-group {
+  margin: 0;
+  padding: 0;
+}
+
+.month-group__title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 5px 10px 5px 16px;
+  color: #1a1a1a;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  background: #efefef;
+  box-shadow:
+    inset 0 1px #ffffff,
+    inset 0 -1px var(--win-shadow);
 }
 
 .tracks {
@@ -767,9 +817,9 @@ input {
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 33px;
+  height: 36px;
   margin: 0;
-  padding: 0 12px 0 7px;
+  padding: 0 12px 0 8px;
   color: #000;
   font-family: var(--font-ui);
   text-align: left;
@@ -907,7 +957,7 @@ input {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 132px;
+  height: 128px;
   color: #2a2a2a;
   font-family: var(--font-pixel);
   font-size: 12px;
@@ -940,57 +990,117 @@ input {
   }
 }
 
-/* Win95 scrollbar (WebKit / Blink) */
-.list::-webkit-scrollbar {
-  width: 16px;
-  height: 16px;
+/* --------------------------------------------------------------------------
+   Links window
+   -------------------------------------------------------------------------- */
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
 }
 
-.list::-webkit-scrollbar-track {
-  background-color: #f4f4f4;
-  background-image: repeating-conic-gradient(#ffffff 0% 25%, #dfdfdf 0% 50%);
-  background-size: 2px 2px;
+.links__item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
-.list::-webkit-scrollbar-thumb {
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 8px 10px;
+  color: #000;
+  text-decoration: none;
   background: var(--win-gray);
-  border: 0;
   box-shadow: var(--bevel-raised);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.list::-webkit-scrollbar-corner {
-  background: var(--win-gray);
+.link-card:hover,
+.link-card:active {
+  color: #fff;
+  background: var(--accent);
 }
 
-.list::-webkit-scrollbar-button:single-button {
-  display: block;
-  width: 16px;
-  height: 16px;
-  background-color: var(--win-gray);
-  background-repeat: no-repeat;
-  background-position: center;
-  box-shadow: var(--bevel-raised);
-}
-
-.list::-webkit-scrollbar-button:single-button:vertical:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1V0z' fill='%23000'/%3E%3C/svg%3E");
-}
-
-.list::-webkit-scrollbar-button:single-button:vertical:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%23000'/%3E%3C/svg%3E");
-}
-
-.list::-webkit-scrollbar-button:single-button:vertical:decrement:active,
-.list::-webkit-scrollbar-button:single-button:vertical:increment:active {
-  background-color: #b5b5b5;
+.link-card:active {
   box-shadow: var(--bevel-sunken);
 }
 
-@supports not selector(::-webkit-scrollbar) {
-  .list {
-    scrollbar-color: var(--win-gray) #f4f4f4;
-    scrollbar-width: auto;
-  }
+.link-card:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+
+.link-card__tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 32px;
+  padding-top: 1px;
+  color: #000;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  background: #fff;
+  box-shadow: var(--bevel-field);
+}
+
+.link-card:hover .link-card__tag,
+.link-card:active .link-card__tag {
+  background: var(--win-gray);
+  box-shadow: var(--bevel-raised);
+}
+
+.link-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.link-card__name {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.link-card__meta {
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.72;
+}
+
+.link-card:hover .link-card__meta,
+.link-card:active .link-card__meta {
+  opacity: 0.92;
+}
+
+.link-card__arrow {
+  flex: none;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1;
 }
 
 /* --------------------------------------------------------------------------
@@ -999,7 +1109,11 @@ input {
 
 @media (max-width: 600px) {
   .desktop {
-    padding: 14px 10px;
+    padding: 14px 10px 40px;
+  }
+
+  .desktop__stack {
+    gap: 20px;
   }
 
   .window {
@@ -1008,20 +1122,44 @@ input {
       inset 1px 1px var(--win-light),
       inset -2px -2px var(--win-shadow),
       inset 2px 2px var(--win-mid),
-      4px 4px 0 rgba(0, 0, 0, 0.26);
+      0 2px 0 rgba(3, 8, 14, 0.26),
+      0 10px 20px rgba(3, 8, 14, 0.32),
+      0 24px 40px -14px rgba(3, 8, 14, 0.4);
+  }
+
+  .window:hover,
+  .window:focus-within {
+    transform: translateY(-2px);
+    box-shadow:
+      inset -1px -1px var(--win-dark),
+      inset 1px 1px var(--win-light),
+      inset -2px -2px var(--win-shadow),
+      inset 2px 2px var(--win-mid),
+      0 3px 0 rgba(3, 8, 14, 0.24),
+      0 14px 26px rgba(3, 8, 14, 0.36),
+      0 32px 48px -16px rgba(3, 8, 14, 0.42);
   }
 
   .titlebar {
-    height: 28px;
+    height: 30px;
+  }
+
+  .titlebar__title {
+    font-size: 18px;
+    gap: 5px;
+  }
+
+  .titlebar__kind {
+    font-size: 12px;
   }
 
   .window__body {
     gap: 8px;
-    padding: 5px 6px 7px;
+    padding: 6px 6px 8px;
   }
 
   .scope {
-    height: clamp(128px, 39vw, 164px);
+    height: clamp(128px, 36vw, 170px);
   }
 
   .now {
@@ -1029,12 +1167,8 @@ input {
   }
 
   .now__cover {
-    width: 52px;
-    height: 52px;
-  }
-
-  .titlebar__title {
-    font-size: 18px;
+    width: 54px;
+    height: 54px;
   }
 
   .now__main {
@@ -1042,7 +1176,7 @@ input {
   }
 
   .now__title {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .seek {
@@ -1055,11 +1189,11 @@ input {
   }
 
   .btn--icon {
-    height: 32px;
+    height: 34px;
   }
 
   .btn--play {
-    height: 36px;
+    height: 38px;
   }
 
   .controls__volume {
@@ -1070,29 +1204,27 @@ input {
     width: 72px;
   }
 
-  .tab {
-    padding-right: 12px;
+  .year-group__title {
+    padding: 8px 8px 4px;
+  }
+
+  .month-group__title {
     padding-left: 12px;
   }
 
-  .tab.is-active {
-    padding-right: 14px;
-    padding-left: 14px;
-  }
-
   .row {
-    height: 36px;
+    height: 38px;
     padding-right: 10px;
     padding-left: 6px;
   }
 
-  .list {
-    min-height: 148px;
-    max-height: 226px;
+  .list__empty {
+    height: 140px;
   }
 
-  .list__empty {
-    height: 144px;
+  .links {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }
 
@@ -1106,22 +1238,27 @@ input {
   }
 
   .btn--icon {
-    width: 34px;
+    width: 36px;
   }
 
   .btn--play {
-    width: 42px;
+    width: 46px;
   }
 
   .controls__volume {
-    flex-basis: 106px;
+    flex-basis: 108px;
     gap: 4px;
   }
 
-  .tab {
-    gap: 6px;
-    padding-right: 10px;
-    padding-left: 10px;
+  .range--volume {
+    width: 64px;
+  }
+
+  .titlebar__title {
+    font-size: 16px;
+  }
+
+  .titlebar__kind {
     font-size: 11px;
   }
 }
@@ -1157,7 +1294,11 @@ input {
     transition: none;
   }
 
-  .window,
+  .window {
+    transform: none !important;
+    transition: none !important;
+  }
+
   .btn,
   .btn svg {
     transition: none !important;
