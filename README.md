@@ -258,8 +258,8 @@ Token 只用于访问 GitHub API，不会写入仓库，也不会发到 GitHub �
 
 ## 8. 初始内容与账号链接
 
-- 仓库**不预置任何曲目或伴奏**：`data/site.json` 的 `tracks`、`beats` 都是空数组，`assets/audio/` 为空，也没有示例封面；两个播放器窗口在空库时显示 `NO SIGNAL`，播放按钮置灰。
-- 素材目前只有站点图标 `assets/images/icon.svg`、五个账号平台 logo（`assets/images/links/`）、桌面背景视频 `assets/video/glitch-zoom-2ee7e6.mp4` 和本地字体。
+- 仓库不再预置任何示例曲目或伴奏：`tracks` / `beats` 里只放真实作品。当前 `data/site.json` 的 `tracks` 为空，`beats` 收录了 14 首伴奏（`assets/audio/`，封面从各 MP3 内嵌的 ID3 封面提取到 `assets/images/`，同专辑共用同一张封面文件，日期统一标为 `2027-01`，可在控制台修改）。列表为空时播放器窗口显示 `NO SIGNAL`，播放按钮置灰。
+- 其余素材：站点图标 `assets/images/icon.svg`、五个账号平台 logo（`assets/images/links/`）、桌面背景视频 `assets/video/glitch-zoom-2ee7e6.mp4` 和本地字体。
 - 添加作品：在控制台「曲目」或「伴奏」页签点「＋ 添加」，选择音频文件并填写年月（默认当前月份），确定后点「保存草稿 / 发布更改」。
 - 账号链接窗口是静态内容：改链接或增删平台直接编辑 `index.html` 里 `<ul class="links">` 的对应 `<a class="link-card" href="…">`；换 logo 替换 `<span class="link-card__logo">` 里的 `<img src="…">` 即可（显示尺寸 28×28）。
 - 注意：**替换图片 ≠ 自动删除旧图**，旧图会在「图片」页签里保留（标记为「未使用」），确认不再需要后手动删除再发布，仓库不会留下垃圾文件。

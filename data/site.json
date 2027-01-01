@@ -11,5 +11,118 @@
     }
   },
   "tracks": [],
-  "beats": []
+  "beats": [
+    {
+      "id": "bt_free_emopiano",
+      "title": "♰Free♰ emopiano * digi * msk type beat",
+      "audio": "assets/audio/free-emopiano-digi-msk-type-beat-e61131.mp3",
+      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
+      "date": "2027-01",
+      "duration": 173.562
+    },
+    {
+      "id": "bt_jump_high",
+      "title": "\"JUMP HIGH~\"digicore type beat",
+      "audio": "assets/audio/jump-high-digicore-type-beat-1dc05e.mp3",
+      "cover": "assets/images/jump-high-digicore-type-beat-4ea05e.jpg",
+      "date": "2027-01",
+      "duration": 153.186
+    },
+    {
+      "id": "bt_insanity",
+      "title": "Insanity",
+      "audio": "assets/audio/insanity-73e887.mp3",
+      "cover": "assets/images/insanity-e1dc7e.jpg",
+      "date": "2027-01",
+      "duration": 150.857
+    },
+    {
+      "id": "bt_lllets_gooo",
+      "title": "\"LLLET'S GOOO\" digicore type beat",
+      "audio": "assets/audio/lllets-gooo-digicore-type-beat-d7b66a.mp3",
+      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
+      "date": "2027-01",
+      "duration": 142.861
+    },
+    {
+      "id": "bt_trendy_type_beat",
+      "title": "trendy type beat",
+      "audio": "assets/audio/trendy-type-beat-50bbc9.mp3",
+      "cover": "assets/images/trendy-type-beat-6c19f9.png",
+      "date": "2027-01",
+      "duration": 198.686
+    },
+    {
+      "id": "bt_never_and_ever",
+      "title": "\"never and ever\"plug*digicore type beat",
+      "audio": "assets/audio/never-and-ever-plug-digicore-type-beat-0b0d82.mp3",
+      "cover": "assets/images/never-and-ever-plug-digicore-type-beat-1aa60e.jpg",
+      "date": "2027-01",
+      "duration": 236.688
+    },
+    {
+      "id": "bt_greyrock",
+      "title": "greyrock * tewiq type beat",
+      "audio": "assets/audio/greyrock-tewiq-type-beat-7c693d.mp3",
+      "cover": "assets/images/greyrock-tewiq-type-beat-6de7ef.jpg",
+      "date": "2027-01",
+      "duration": 190.248
+    },
+    {
+      "id": "bt_absolute_zero",
+      "title": "Absolute ZERO",
+      "audio": "assets/audio/absolute-zero-df0ccc.mp3",
+      "cover": "assets/images/absolute-zero-6b26e6.jpg",
+      "date": "2027-01",
+      "duration": 173.677
+    },
+    {
+      "id": "bt_asianrock",
+      "title": "asianrock * hyperpop * dr0ws beat",
+      "audio": "assets/audio/asianrock-hyperpop-dr0ws-beat-1a5427.mp3",
+      "cover": "assets/images/asianrock-hyperpop-dr0ws-beat-c3c5da.jpg",
+      "date": "2027-01",
+      "duration": 134.006
+    },
+    {
+      "id": "bt_wrecked",
+      "title": "wrecked hyperpop* yandere type beat",
+      "audio": "assets/audio/wrecked-hyperpop-yandere-type-beat-12ee81.mp3",
+      "cover": "assets/images/wrecked-hyperpop-yandere-type-beat-6ea543.jpg",
+      "date": "2027-01",
+      "duration": 124.017
+    },
+    {
+      "id": "bt_imsadbutimhappy",
+      "title": "\"imsadbutimhappy\" digicore type beat",
+      "audio": "assets/audio/imsadbutimhappy-digicore-type-beat-01cd34.mp3",
+      "cover": "assets/images/free-emopiano-digi-msk-type-beat-1249fa.jpg",
+      "date": "2027-01",
+      "duration": 132.436
+    },
+    {
+      "id": "bt_trendy_digicore",
+      "title": "trendy * digicore type beat",
+      "audio": "assets/audio/trendy-digicore-type-beat-2c7631.mp3",
+      "cover": "assets/images/asianrock-hyperpop-dr0ws-beat-c3c5da.jpg",
+      "date": "2027-01",
+      "duration": 125.502
+    },
+    {
+      "id": "bt_hyperpop_ginseng",
+      "title": "hyperpop * ginseng type beat",
+      "audio": "assets/audio/hyperpop-ginseng-type-beat-f80738.mp3",
+      "cover": "assets/images/hyperpop-ginseng-type-beat-fc1a2a.jpg",
+      "date": "2027-01",
+      "duration": 122.312
+    },
+    {
+      "id": "bt_i_need_space",
+      "title": "\"I NEED SPACE\"yandere type beat",
+      "audio": "assets/audio/i-need-space-yandere-type-beat-da932c.mp3",
+      "cover": "assets/images/i-need-space-yandere-type-beat-27b0e4.jpg",
+      "date": "2027-01",
+      "duration": 200.249
+    }
+  ]
 }
