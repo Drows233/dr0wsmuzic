@@ -21,6 +21,13 @@
   ],
   "beats": [
     {
+      "id": "bt_wrecked",
+      "title": "wrecked hyperpop* yandere type beat",
+      "audio": "assets/audio/wrecked-hyperpop-yandere-type-beat-12ee81.mp3",
+      "cover": "assets/images/wrecked-hyperpop-yandere-type-beat-6ea543.jpg",
+      "duration": 124.017
+    },
+    {
       "id": "bt_free_emopiano",
       "title": "♰Free♰ emopiano * digi * msk type beat",
       "audio": "assets/audio/free-emopiano-digi-msk-type-beat-e61131.mp3",
@@ -82,13 +89,6 @@
       "audio": "assets/audio/asianrock-hyperpop-dr0ws-beat-1a5427.mp3",
       "cover": "assets/images/asianrock-hyperpop-dr0ws-beat-c3c5da.jpg",
       "duration": 134.006
-    },
-    {
-      "id": "bt_wrecked",
-      "title": "wrecked hyperpop* yandere type beat",
-      "audio": "assets/audio/wrecked-hyperpop-yandere-type-beat-12ee81.mp3",
-      "cover": "assets/images/wrecked-hyperpop-yandere-type-beat-6ea543.jpg",
-      "duration": 124.017
     },
     {
       "id": "bt_imsadbutimhappy",
