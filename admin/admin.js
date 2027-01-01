@@ -7,6 +7,7 @@
   const NS = window.Dr0wsAdmin || {};
   const GitHubProvider = NS.GitHubProvider;
   const LocalProvider = NS.LocalProvider;
+  const CoverReader = NS.CoverReader;
 
   if (!GitHubProvider || !LocalProvider) {
     const boot = document.getElementById('bootText');
@@ -148,6 +149,7 @@
     trackCoverName: $('trackCoverName'),
     trackCoverPick: $('trackCoverPick'),
     trackCoverClear: $('trackCoverClear'),
+    trackCoverNote: $('trackCoverNote'),
     trackAudioInfo: $('trackAudioInfo'),
     trackAudioPick: $('trackAudioPick'),
     trackCancel: $('trackCancel'),
@@ -309,6 +311,13 @@
     const sec = s % 60;
     if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     return `${m}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function formatBytes(size) {
+    const n = Number(size) || 0;
+    if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+    return `${n} B`;
   }
 
   function randomToken(length = 6) {
@@ -1455,6 +1464,19 @@
     ui.trackError.textContent = '';
   }
 
+  function renderCoverNote() {
+    const note = dlg && dlg.coverNote;
+    if (!note || !note.text) {
+      ui.trackCoverNote.hidden = true;
+      ui.trackCoverNote.textContent = '';
+      delete ui.trackCoverNote.dataset.tone;
+      return;
+    }
+    ui.trackCoverNote.hidden = false;
+    ui.trackCoverNote.textContent = note.text;
+    ui.trackCoverNote.dataset.tone = note.tone || 'info';
+  }
+
   function renderTrackDialogCover() {
     if (!dlg) return;
     const placeholder = placeholderFor(dlg.type);
@@ -1464,12 +1486,13 @@
     ui.trackCoverName.textContent = dlg.cover ? fileName(dlg.cover) : '未选择封面';
     ui.trackCoverName.title = dlg.cover || '';
     ui.trackCoverClear.disabled = !dlg.cover;
+    renderCoverNote();
   }
 
   function renderTrackAudioInfo() {
     if (!dlg) return;
     if (dlg.audioBusy) {
-      ui.trackAudioInfo.textContent = `正在读取音频时长：${dlg.audioName}…`;
+      ui.trackAudioInfo.textContent = `正在读取音频信息（时长与内置封面）：${dlg.audioName}…`;
       return;
     }
     if (dlg.audioFile) {
@@ -1502,6 +1525,14 @@
           type,
           id: existing.id,
           cover: existing.cover || '',
+          coverTouched: false,
+          autoCoverPath: '',
+          coverNote: {
+            tone: 'info',
+            text: existing.cover
+              ? '当前封面。替换音频时会自动读取新音频的内置封面；也可以手动选择图片。'
+              : '选择音频后会自动读取其内置封面；也可以手动选择图片。',
+          },
           audioPath: existing.audio,
           audioFile: null,
           audioName: '',
@@ -1514,6 +1545,12 @@
           type,
           id: null,
           cover: '',
+          coverTouched: false,
+          autoCoverPath: '',
+          coverNote: {
+            tone: 'info',
+            text: '选择音频后会自动读取音频自带的封面（MP3 / FLAC / M4A / OGG）；也可以先手动选择图片。',
+          },
           audioPath: '',
           audioFile: null,
           audioName: '',
@@ -1543,6 +1580,9 @@
       dlg = null;
       return;
     }
+    // If the dialog is cancelled, drop a cover that was auto-staged from the
+    // audio file and never attached to an item. Saved items keep their cover.
+    if (dlg) dropAutoCover();
     dlg = null;
     ui.trackDialog.close();
   }
@@ -1635,6 +1675,119 @@
     });
   }
 
+  function readAudioCover(file) {
+    if (!CoverReader || typeof CoverReader.readEmbeddedCover !== 'function') {
+      return Promise.resolve({ ok: false, reason: 'error', message: '封面读取组件未加载' });
+    }
+    return CoverReader.readEmbeddedCover(file).catch((error) => ({
+      ok: false,
+      reason: 'error',
+      message: error && error.message ? error.message : '',
+    }));
+  }
+
+  function coverFailureNote(result, keepCurrent) {
+    const keep = keepCurrent ? '沿用当前封面；' : '';
+    const reason = result && result.reason;
+    if (reason === 'none') {
+      return {
+        tone: 'warn',
+        text: `这个音频里没有内置封面，${keep}请点「选择图片」手动添加封面（不影响音频导入）。`,
+      };
+    }
+    if (reason === 'unsupported') {
+      return {
+        tone: 'warn',
+        text: `这种音频格式通常不带内置封面，${keep}请点「选择图片」手动添加封面（不影响音频导入）。`,
+      };
+    }
+    if (reason === 'unsupported-image') {
+      return {
+        tone: 'warn',
+        text: `内置封面是浏览器不能直接使用的图片格式（如 BMP），${keep}请手动转换成 JPG / PNG 后再选择（不影响音频导入）。`,
+      };
+    }
+    if (reason === 'too-large') {
+      const size = result && result.size ? `（${formatBytes(result.size)}）` : '';
+      return {
+        tone: 'warn',
+        text: `内置封面超过 8 MB${size}，无法自动使用，${keep}请手动选择一张较小的封面（不影响音频导入）。`,
+      };
+    }
+    return {
+      tone: 'warn',
+      text: `读取内置封面失败${result && result.message ? `（${result.message}）` : ''}，${keep}不影响音频导入，可手动选择封面。`,
+    };
+  }
+
+  function refreshImageLibrary() {
+    renderImages();
+    updateCounts();
+    if (mode) syncDirtyState();
+  }
+
+  // Removes an auto-extracted cover that is staged as a pending upload but no
+  // longer referenced by any item. Never touches images from the repository.
+  function releaseStagedCover(path) {
+    if (!path || !pendingFiles.has(path)) return false;
+    if ([...state.tracks, ...state.beats].some((item) => item.cover === path)) return false;
+    pendingFiles.delete(path);
+    revokePreview(path);
+    assets = assets.filter((p) => p !== path);
+    refreshImageLibrary();
+    return true;
+  }
+
+  function dropAutoCover() {
+    if (!dlg || !dlg.autoCoverPath) return;
+    const path = dlg.autoCoverPath;
+    dlg.autoCoverPath = '';
+    if (dlg.cover === path) dlg.cover = '';
+    releaseStagedCover(path);
+  }
+
+  function applyEmbeddedCover(file, result) {
+    if (!dlg) return;
+    const hadCover = Boolean(dlg.cover);
+    if (!result || !result.ok) {
+      dlg.coverNote = coverFailureNote(result, hadCover);
+      return;
+    }
+    if (!result.ext || !IMAGE_EXTENSIONS.includes(result.ext) || !result.bytes) {
+      dlg.coverNote = coverFailureNote({ reason: 'unsupported-image' }, hadCover);
+      return;
+    }
+    if (result.bytes.length > MAX_IMAGE_BYTES) {
+      dlg.coverNote = coverFailureNote({ reason: 'too-large', size: result.bytes.length }, hadCover);
+      return;
+    }
+    const label = `${result.label || String(result.ext).toUpperCase()} · ${formatBytes(result.bytes.length)}`;
+    if (dlg.coverTouched) {
+      dlg.coverNote = {
+        tone: 'info',
+        text: `音频里带有内置封面（${label}），但你已经手动指定了封面，保留手动选择。点「移除封面」后重新选择音频可再次自动读取。`,
+      };
+      return;
+    }
+    const prevAuto = dlg.autoCoverPath;
+    if (prevAuto) {
+      dlg.autoCoverPath = '';
+      if (dlg.cover === prevAuto) dlg.cover = '';
+      releaseStagedCover(prevAuto);
+    }
+    // imagePathFor() slugifies + truncates to 24 chars, so keep "-cover" inside that budget.
+    const base = (slugFromName(file.name) || 'audio').slice(0, 18).replace(/-+$/, '') || 'audio';
+    const coverFile = new File([result.bytes], `${base}-cover.${result.ext}`, { type: result.mime });
+    const path = storeNewImage(coverFile, result.ext);
+    dlg.autoCoverPath = path;
+    dlg.cover = path;
+    dlg.coverNote = {
+      tone: 'ok',
+      text: `已自动读取音频内置封面（${label}），无需再手动选图；想换图可点「选择图片」。`,
+    };
+    refreshImageLibrary();
+  }
+
   function onAudioChosen() {
     const file = ui.audioUploadInput.files && ui.audioUploadInput.files[0];
     ui.audioUploadInput.value = '';
@@ -1653,14 +1806,22 @@
       audioName: dlg.audioName,
       audioExt: dlg.audioExt,
       audioDuration: dlg.audioDuration,
+      coverNote: dlg.coverNote,
     };
     const seq = ++dlg.seq;
     dlg.audioBusy = true;
     dlg.audioName = file.name;
+    dlg.coverNote = { tone: 'info', text: '正在读取音频内置封面…' };
     renderTrackAudioInfo();
+    renderCoverNote();
 
-    probeAudioDuration(file)
-      .then((total) => {
+    // Duration and embedded cover are read in parallel; a cover failure never
+    // blocks the audio import.
+    const coverTask = readAudioCover(file);
+    const durationTask = probeAudioDuration(file);
+
+    Promise.all([durationTask, coverTask])
+      .then(([total, coverResult]) => {
         if (!dlg || dlg.seq !== seq) return;
         dlg.audioBusy = false;
         dlg.audioFile = file;
@@ -1678,13 +1839,16 @@
             .slice(0, 80);
           if (guess) ui.trackTitle.value = guess;
         }
+        applyEmbeddedCover(file, coverResult);
         renderTrackAudioInfo();
+        renderTrackDialogCover();
       })
       .catch((error) => {
         if (!dlg || dlg.seq !== seq) return;
         dlg.audioBusy = false;
         Object.assign(dlg, previous);
         renderTrackAudioInfo();
+        renderCoverNote();
         showTrackError(error && error.message ? error.message : '无法读取音频文件，请换一个文件试试。');
       });
   }
@@ -1697,7 +1861,14 @@
       noneLabel: '不使用封面',
     });
     if (!dlg || picked === null) return;
+    const prevAuto = dlg.autoCoverPath;
+    dlg.coverTouched = true;
     dlg.cover = picked || '';
+    dlg.autoCoverPath = picked && picked === prevAuto ? prevAuto : '';
+    if (prevAuto && picked !== prevAuto) releaseStagedCover(prevAuto);
+    dlg.coverNote = picked
+      ? { tone: 'info', text: '已手动选择封面。' }
+      : { tone: 'info', text: '已设为不使用封面；之后可随时手动选择，或重新选择音频来读取内置封面。' };
     renderTrackDialogCover();
   }
 
@@ -2952,7 +3123,12 @@
     ui.trackCoverPick.addEventListener('click', onTrackCoverPick);
     ui.trackCoverClear.addEventListener('click', () => {
       if (!dlg) return;
+      const prevAuto = dlg.autoCoverPath;
+      dlg.coverTouched = true;
+      dlg.autoCoverPath = '';
       dlg.cover = '';
+      if (prevAuto) releaseStagedCover(prevAuto);
+      dlg.coverNote = { tone: 'info', text: '已移除封面，可点「选择图片」手动添加。' };
       renderTrackDialogCover();
     });
     ui.trackCoverPreview.addEventListener('error', () => {

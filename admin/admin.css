@@ -1654,6 +1654,21 @@ a {
   white-space: nowrap;
 }
 
+.cover-picker__note {
+  margin-top: 5px;
+  color: #333;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.cover-picker__note[data-tone="ok"] {
+  color: #0d5c2f;
+}
+
+.cover-picker__note[data-tone="warn"] {
+  color: #7a4a00;
+}
+
 .audio-picker {
   display: flex;
   align-items: stretch;

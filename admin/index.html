@@ -307,6 +307,7 @@
                   <button class="btn btn--small" id="trackCoverPick" type="button">选择图片</button>
                   <button class="btn btn--small" id="trackCoverClear" type="button">移除封面</button>
                 </div>
+                <div class="cover-picker__note" id="trackCoverNote" role="status" hidden></div>
               </div>
             </div>
           </div>
@@ -317,7 +318,7 @@
               <div class="audio-picker__file" id="trackAudioInfo">尚未选择音频</div>
               <button class="btn btn--small" id="trackAudioPick" type="button">选择音频</button>
             </div>
-            <p class="hint">支持 MP3 / WAV / OGG / M4A / AAC / FLAC / OPUS，单个文件 ≤ 30 MB；时长会自动读取。</p>
+            <p class="hint">支持 MP3 / WAV / OGG / M4A / AAC / FLAC / OPUS，单个文件 ≤ 30 MB；时长会自动读取，带内置封面的音频（MP3 / FLAC / M4A / OGG）会自动使用其中的封面。</p>
           </div>
         </div>
       </div>
@@ -382,6 +383,7 @@
 
   <script src="js/github-provider.js"></script>
   <script src="js/local-provider.js"></script>
+  <script src="js/cover-reader.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
